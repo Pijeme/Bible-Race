@@ -119,7 +119,7 @@ async def main():
         await host.screenshot(path=str(out/'audio-settings.png'), full_page=True)
         await host.locator('#settings-screen [data-action=back]').click()
         await host.get_by_role('button', name='How to Play', exact=True).click()
-        instructions = await host.locator('#tutorial-cards').inner_text()
+        instructions = await host.locator('#tutorial-cards').text_content()
         for rule in ('Three missed answers', 'Earn a random refresh', 'Sunday School Teacher', 'five seconds', 'Set your sound level'):
             assert rule in instructions
         await host.locator('#tutorial-screen [data-action=back]').click()
@@ -135,6 +135,7 @@ async def main():
         await host.screenshot(path=str(out/'network-hotspot-clean.png'))
         await host.locator('#network-back').click()
         await host.locator('#network-yes').click()
+        await host.locator('#confirm-yes').click()
         assert await host.locator('#network-wifi-tools').is_visible()
         await host.wait_for_function("() => !document.getElementById('network-continue').disabled")
         await host.locator('#network-continue').click()

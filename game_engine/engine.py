@@ -102,7 +102,7 @@ class GameEngine:
             'set_question_mode': self._set_question_mode,
             'powerup_selected': self._powerup, 'submit_answer': self._answer,
             'lobby_message': self._chat, 'return_lobby': self._lobby,
-            'play_again': self._start,
+            'play_again': self._start, 'restart_match': self._restart,
         }
         if name not in handlers:
             raise GameError('Unknown action')
@@ -218,6 +218,16 @@ class GameEngine:
                               'question_pool': list(reversed(play_order)), 'used_questions': [], 'settings': copy.deepcopy(self.settings),
                               'winners': [], 'reason': None, 'round_number': 0}
         self._next_round(now)
+
+    def _restart(self, data, pid):
+        if not self.match or self.room['status'] != 'playing':
+            raise GameError('There is no active match to restart')
+        if any(not p['connected'] for p in self.room['players']):
+            raise GameError('All players must reconnect before restarting.')
+        self.room['status'] = 'lobby'
+        for player in self.room['players']:
+            player['ready'] = True
+        self._start({}, pid)
 
     def _lobby(self, data, pid):
         if not self.room or self.room['status'] != 'finished':

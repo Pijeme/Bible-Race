@@ -23,6 +23,23 @@ def operator_client(app):
     return client
 
 
+def test_hotspot_count_requires_host_and_refreshes_after_cache(server,monkeypatch):
+    app,_=server
+    calls=[]
+    def status():
+        calls.append(True)
+        return {'available':True,'enabled':True,'connected':len(calls),'capacity':8}
+    monkeypatch.setattr('app.hotspot_status',status)
+    assert app.test_client().get('/api/network/hotspot').status_code==403
+    host=operator_client(app)
+    result=host.get('/api/network/hotspot')
+    assert result.json['connected']==1 and result.headers['Cache-Control']=='no-store'
+    assert host.get('/api/network/hotspot').json['connected']==1
+    assert len(calls)==1
+    app.extensions['race'].hotspot_cache=(0,result.json)
+    assert host.get('/api/network/hotspot').json['connected']==2
+
+
 def test_host_controls_require_operator_session(server):
     app,io=server
     public=app.test_client()
@@ -33,6 +50,7 @@ def test_host_controls_require_operator_session(server):
     host=io.test_client(app,flask_test_client=operator_client(app))
     assert host.emit('create_room',{},callback=True)['ok']
     assert not phone.emit('start_match',{},callback=True)['ok']
+    assert not phone.emit('restart_match',{},callback=True)['ok']
     phone.disconnect();host.disconnect()
 
 

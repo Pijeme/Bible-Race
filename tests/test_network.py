@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import json
 import socket
 
 import pytest
@@ -59,3 +60,33 @@ def test_windows_network_name_is_read_without_changing_settings(monkeypatch):
     assert network.network_profiles()[0]['Name']=='Test WiFi'
     assert 'Get-NetConnectionProfile'in calls[0][-1]
     assert 'Set-Net'not in calls[0][-1]
+
+
+@pytest.mark.parametrize('enabled,count', [(True,3),(True,0),(False,0)])
+def test_hotspot_count_reads_windows_without_changing_hotspot(monkeypatch, enabled, count):
+    monkeypatch.setattr(network.os,'name','nt')
+    calls=[]
+    def run(args,**kwargs):
+        calls.append(args[-1])
+        return SimpleNamespace(returncode=0,stdout=json.dumps({'available':True,'enabled':enabled,'connected':count,'capacity':8}))
+    monkeypatch.setattr(network.subprocess,'run',run)
+    assert network.hotspot_status()=={'available':True,'enabled':enabled,'connected':count,'capacity':8}
+    assert 'ClientCount' in calls[0]
+    assert 'GetConnectionProfiles' in calls[0]  # Works without an internet profile.
+    assert 'StartTethering' not in calls[0] and 'StopTethering' not in calls[0]
+
+
+@pytest.mark.parametrize('value', ['', '{bad', '{"available":false}', '{"available":true,"enabled":true,"connected":-1,"capacity":8}', '{"available":true,"enabled":true,"connected":99,"capacity":8}'])
+def test_unknown_hotspot_count_is_not_reported_as_zero(monkeypatch, value):
+    monkeypatch.setattr(network.os,'name','nt')
+    monkeypatch.setattr(network.subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=0,stdout=value))
+    status=network.hotspot_status()
+    assert status['available'] is False and status['connected'] is None
+
+
+def test_hotspot_count_timeout_is_nonfatal(monkeypatch):
+    monkeypatch.setattr(network.os,'name','nt')
+    def timeout(*a,**kw):
+        raise network.subprocess.TimeoutExpired('powershell.exe',5)
+    monkeypatch.setattr(network.subprocess,'run',timeout)
+    assert network.hotspot_status()['connected'] is None

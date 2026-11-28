@@ -56,6 +56,58 @@ def network_profiles():
         return []
 
 
+def hotspot_status():
+    """Read Windows' hotspot client count, including devices not yet in a room.
+
+    Never starts/stops tethering or reports cached ARP entries as live devices.
+    ClientCount: https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.networkoperatortetheringmanager.clientcount
+    """
+    unknown = {'available': False, 'enabled': None, 'connected': None, 'capacity': None}
+    if os.name != 'nt':
+        return unknown
+    script = r'''
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+try {
+  $connectivity = [Windows.Networking.Connectivity.NetworkInformation,Windows.Networking.Connectivity,ContentType=WindowsRuntime]
+  $tethering = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager,Windows.Networking.NetworkOperators,ContentType=WindowsRuntime]
+  $primary = $connectivity::GetInternetConnectionProfile()
+  $profiles = @($primary) + @($connectivity::GetConnectionProfiles())
+  $off = $null
+  foreach ($profile in $profiles) {
+    if ($null -eq $profile) { continue }
+    try {
+      $manager = $tethering::CreateFromConnectionProfile($profile)
+      $state = $manager.TetheringOperationalState.ToString()
+      if ($state -eq 'On') {
+        @{available=$true; enabled=$true; connected=[int]$manager.ClientCount; capacity=[int]$manager.MaxClientCount} | ConvertTo-Json -Compress
+        exit 0
+      }
+      if ($state -eq 'Off') { $off = $manager }
+    } catch { }
+  }
+  if ($null -ne $off) {
+    @{available=$true; enabled=$false; connected=0; capacity=[int]$off.MaxClientCount} | ConvertTo-Json -Compress
+    exit 0
+  }
+} catch { }
+@{available=$false; enabled=$null; connected=$null; capacity=$null} | ConvertTo-Json -Compress
+'''
+    try:
+        result = subprocess.run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
+                                capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=5,
+                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        data = json.loads(result.stdout) if result.returncode == 0 else None
+        if not isinstance(data, dict) or data.get('available') is not True:
+            return unknown
+        count, capacity = data.get('connected'), data.get('capacity')
+        if type(count) is not int or count < 0 or type(capacity) is not int or capacity < 1 or count > capacity or type(data.get('enabled')) is not bool:
+            return unknown
+        return {'available': True, 'enabled': data['enabled'], 'connected': count, 'capacity': capacity}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return unknown
+
+
 def check_local_server(address, port, instance):
     """Confirm this instance listens on its selected LAN address, bypassing proxies.
 

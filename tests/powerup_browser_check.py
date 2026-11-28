@@ -58,6 +58,7 @@ async def main():
         await host.locator('#splash').wait_for(state='hidden',timeout=45000)
         await host.get_by_role('button',name='Host Game',exact=True).click()
         await host.locator('#network-yes').click()
+        await host.locator('#confirm-yes').click()
         await host.wait_for_function("() => !document.getElementById('network-continue').disabled")
         await host.locator('#network-test summary').click()
         await host.wait_for_function("() => document.getElementById('network-test-status').textContent.includes('game is listening')",timeout=15000)
@@ -246,7 +247,7 @@ async def main():
         advance() # power-up activation
         await expect(frozen_notice.get_by_text('You’ve been frozen!',exact=True)).to_be_visible()
         await expect(frozen_notice).to_contain_text('Backward')
-        await expect(lion.locator('body.under-freeze .frozen-hero')).to_have_attribute('src', '/static/assets/characters/lion/lion_frozen.webp')
+        await expect(lion.locator('body.under-freeze .phone-freeze-badge img')).to_have_attribute('src', '/static/assets/characters/lion/lion_frozen.webp')
         assert await lion.evaluate('window.pulses')==[[80,50,80]]
         await assert_player_effects(2,'freeze','backward')
         await assert_player_effects(0)
@@ -258,11 +259,11 @@ async def main():
         await host.screenshot(path=str(OUT/'freeze-effects-host.png'))
         await answer_round(frozen=(2,))
         await expect(lion.locator('#phone-status')).to_have_text('Answer reveal')
-        await expect(frozen_notice).to_be_visible()
+        await expect(lion.locator('.phone-freeze-badge')).to_be_visible()
         await assert_player_effects(2,'freeze','backward')
         advance() # movement
         await expect(lion.locator('#phone-status')).to_have_text('Your racer is on the move')
-        await expect(frozen_notice).to_be_visible()
+        await expect(lion.locator('.phone-freeze-badge')).to_be_visible()
         await assert_player_effects(2,'freeze','backward')
         advance() # next round
         await expect(frozen_notice).to_be_hidden()

@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="/static/css/game.css?v={{ asset_version }}">
 <link rel="stylesheet" href="/static/css/race-layout.css?v={{ asset_version }}">
 <link rel="stylesheet" href="/static/css/audio.css?v={{ asset_version }}">
-<script defer src="/static/vendor/socket.io.min.js"></script><script defer src="/static/js/common.js?v={{ asset_version }}"></script><script defer src="/static/js/audio.js?v={{ asset_version }}"></script><script defer src="/static/js/controller.js?v={{ asset_version }}"></script>
+<link rel="stylesheet" href="/static/css/screen-fit.css?v={{ asset_version }}">
+<script defer src="/static/vendor/socket.io.min.js"></script><script defer src="/static/js/common.js?v={{ asset_version }}"></script><script defer src="/static/js/audio.js?v={{ asset_version }}"></script><script defer src="/static/js/screen-fit.js?v={{ asset_version }}"></script><script defer src="/static/js/controller.js?v={{ asset_version }}"></script>
 </head><body class="controller-body"><main class="controller-shell">
 <header class="controller-brand"><div class="wordmark">BIBLE <span>RACE</span></div><span id="controller-connection" class="connection-label">Connecting…</span></header>
 <section id="controller-join" hidden><div class="controller-intro"><h1>Your adventure starts here!</h1><p>Pick your animal and join your friends.</p></div><form id="join-form"><div class="panel"><label>Room code<input name="room_code" maxlength="6" autocomplete="off" autocapitalize="characters" required></label><label>Your nickname<input name="nickname" maxlength="20" autocomplete="nickname" required placeholder="What should we call you?"></label></div><h2>Choose your racer</h2><div id="character-gallery" class="character-gallery"></div><button id="join-button" class="button gold full-width" type="submit">Join the Race</button></form><p id="join-help" class="muted"></p></section>

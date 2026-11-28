@@ -5,8 +5,8 @@
   let token='';try{token=localStorage.getItem('bible-race-token')||'';}catch{}
   const socket=io({auth:cb=>cb({token}),autoConnect:false});
   Race.bindConnection(socket);
-  let state=null,selected=null,targeting=null,viewKey='',sending=false,lastChat='',lastRoom=null,attackKey='';
-  const show=id=>['controller-join','controller-lobby','controller-game','controller-results'].forEach(n=>$(n).hidden=n!==id);
+  let state=null,selected=null,targeting=null,viewKey='',sending=false,lastChat='',lastRoom=null,attackKey='',phoneResultsKey='';
+  const show=id=>{['controller-join','controller-lobby','controller-game','controller-results'].forEach(n=>$(n).hidden=n!==id);RaceLayout.schedule();};
   const roundTimeLeft=match=>Race.countdown(match.phase==='gate_walk'?match.phase_deadline:Math.min(match.phase_deadline||match.deadline,match.deadline));
   const action=async(name,data={})=>{
     const m=state?.room?.match;
@@ -93,20 +93,26 @@
     }).join('');
     return `<div class="phone-answers">${choices}</div>${revealed?`<div class="panel phone-reveal"><h2>${answerOutcome}</h2>${answerStep}</div>`:''}`;
   }
+  let attackDismissTimer=null;
   function attackWarning(){
     const me=state.me,m=state.room.match,warning=$('phone-attack-warning');
     const incoming=(m.effects||[]).filter(e=>e.target===me.id&&e.type!=='shield');
-    if(m.phase==='powerups'||(!incoming.length&&!me.frozen)){warning.hidden=true;attackKey='';return;}
-    const result=m.results?.find(r=>r.player_id===me.id),movement=m.attack_movements?.find(r=>r.player_id===me.id);
-    const key=`${m.round_id}:${m.phase}:${result?.to}`;
-    if(key===attackKey)return;attackKey=key;
+    if(m.phase==='powerups'||m.phase==='gate_walk'||!incoming.length){warning.hidden=true;attackKey='';clearTimeout(attackDismissTimer);return;}
+    // Announce activation once. A later question/reveal snapshot must never
+    // reopen a notification that has already dismissed itself.
+    const key=`${m.id}:${m.round_id}:${incoming.map(e=>`${e.source}:${e.type}:${e.blocked}`).join('|')}`;
+    if(key===attackKey||m.phase!=='effects')return;attackKey=key;
+    const movement=m.attack_movements?.find(r=>r.player_id===me.id);
     const backward=incoming.filter(e=>e.type==='backward'&&!e.blocked),blocked=incoming.filter(e=>e.blocked);
     const attackers=backward.map(e=>state.room.players.find(p=>p.id===e.source)?.nickname||'An opponent');
-    const freezeDetail='You can answer again next round. This question won’t count as unanswered.';
+    const freezers=incoming.filter(e=>e.type==='freeze'&&!e.blocked).map(e=>state.room.players.find(p=>p.id===e.source)?.nickname||'An opponent');
+    const freezerNames=freezers.length>2?`${freezers.slice(0,2).join(', ')} +${freezers.length-2} more`:freezers.join(' and ');
+    const freezeDetail=`${freezerNames||'An opponent'} used Freeze. Answer next round; no missed-answer penalty.`;
     let heading='You’ve been frozen!',detail=freezeDetail;
     if(backward.length){
       heading='Backward attack!';
-      detail=`${attackers.map(esc).join(', ')} used Backward. `;
+      const names=attackers.length>2?`${attackers.slice(0,2).join(', ')} +${attackers.length-2}`:attackers.join(', ');
+      detail=`${names} used Backward. `;
       if(movement)detail+=movement.from===movement.to?'Already at Start.':`Level ${movement.from} → ${movement.to}.`;
     }else if(blocked.length){
       heading='Your Shield blocked the attack!';
@@ -116,14 +122,15 @@
     if(me.frozen)heading='You’ve been frozen!';
     warning.classList.toggle('protected',!me.frozen&&!backward.length&&blocked.length>0);
     warning.classList.toggle('freeze-notice',me.frozen);
-    const freezeIcon=me.frozen?`<img src="${Race.icon('freeze')}" alt="">`:'';
-    const frozenPortrait=me.frozen?portrait(me.character,'frozen','frozen-hero'):'';
-    const content=`${frozenPortrait}<strong>${freezeIcon}${heading}</strong><p>${detail}</p>`;
-    if(warning.innerHTML!==content)warning.innerHTML=content;warning.hidden=false;
+    const icon=me.frozen?'freeze':backward.length?'backward':'shield';
+    warning.innerHTML=`<strong><img src="${Race.icon(icon)}" alt="">${heading}</strong><p></p>`;
+    warning.querySelector('p').textContent=detail;warning.title=detail;warning.hidden=false;
+    clearTimeout(attackDismissTimer);
+    attackDismissTimer=setTimeout(()=>{warning.hidden=true;RaceLayout.schedule();},4000);
   }
   function game(){
     show('controller-game');const me=state.me,m=state.room.match;
-    $('game-player').innerHTML=`<strong>${esc(me.nickname)}</strong><span>Level ${me.level}</span>`;
+    $('game-player').innerHTML=`<strong>${esc(me.nickname)}</strong>${me.frozen?`<span class="phone-freeze-badge" role="img" aria-label="Frozen this round"><img src="${Race.asset(me.character,'frozen')}" alt=""></span>`:''}<span>Level ${me.level}</span>`;
     const unanswered=`No answers: ${me.unanswered%3}/3`;
     if($('phone-no-answer-count').textContent!==unanswered)$('phone-no-answer-count').textContent=unanswered;
     $('phone-round').textContent=`Round ${m.round_number}`;
@@ -138,7 +145,10 @@
   }
   function results(){
     show('controller-results');const me=state.me,room=state.room,winner=room.match.winners.includes(me.id);
-    $('phone-results').innerHTML=`<div class="panel phone-result-card">${portrait(me.character,winner?'happy':'idle')}<h1>${winner?'You won!':'What an adventure!'}</h1><p>Rank ${me.rank} · Level ${me.level}</p><div class="result-stats"><div><b>${me.correct}</b>Correct</div><div><b>${me.wrong}</b>Wrong</div><div><b>${me.unanswered}</b>Unanswered</div></div><p class="muted">${me.powerups_used} power-ups used</p><strong>Those Who Endure Shall Win</strong><p class="muted">Matthew 24:13</p></div><div class="panel">${[...room.players].sort((a,b)=>a.rank-b.rank).map(p=>`<div class="phone-ranking"><span>${p.rank}</span>${portrait(p.character)}<b>${esc(p.nickname)}</b><span>Level ${p.level}</span></div>`).join('')}</div><p class="powerup-help">Keep this page open. The host can start another race with the same players.</p>`;
+    const key=`${room.match.id}:${me.id}`;
+    if(phoneResultsKey===key)return;phoneResultsKey=key;
+    $('phone-results').innerHTML=`<div class="panel phone-result-card">${portrait(me.character,winner?'happy':'idle')}<h1>${winner?'You won!':'What an adventure!'}</h1><p>Rank ${me.rank} · Level ${me.level}</p><div class="result-stats"><div><b>${me.correct}</b>Correct</div><div><b>${me.wrong}</b>Wrong</div><div><b>${me.unanswered}</b>Unanswered</div></div><p class="muted">${me.powerups_used} power-ups used</p><strong>Those Who Endure Shall Win</strong><p class="muted">Matthew 24:13</p></div><div class="panel phone-standings">${[...room.players].sort((a,b)=>a.rank-b.rank).map(p=>`<div class="phone-ranking"><span>${p.rank}</span>${portrait(p.character)}<b>${esc(p.nickname)}</b><span>Level ${p.level}</span></div>`).join('')}</div><p class="powerup-help">Keep this page open. The host can start another race with the same players.</p>`;
+    RaceLayout.phoneResults();
   }
   function render(s){
     if(state&&s.version<state.version)return;
@@ -184,7 +194,7 @@
     const character=e.target.closest('[data-character]');
     try{
       if(character){
-        if(character.dataset.change==='true')await action('select_character',{character:character.dataset.character});
+        if(character.dataset.change==='true'){await action('select_character',{character:character.dataset.character});$('change-character').open=false;}
         else{selected=character.dataset.character;gallery('character-gallery');$('join-button').disabled=state?.room?.status!=='lobby';}
         RaceAudio.play('character_selected');
         return;

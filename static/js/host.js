@@ -8,7 +8,8 @@
   const phases={powerups:'Preparing',effects:'Preparing',question:'Answer the question',reveal:'The answer is…',movement:'On the move!',finished:'Race complete'};
   let networkMode=null, networkBusy=false, networkOverlayBefore=false;
   let networkAdapters=[], networkProfiles=[], networkTestTimer=null, networkTestBusy=false;
-  function screen(name){screens.forEach(n=>$(`${n}-screen`).hidden=n!==name);current=name;RaceAudio.setScene(name);if(name==='game')requestAnimationFrame(RaceArena.layout);}
+  let hotspotTimer=null, hotspotBusy=false;
+  function screen(name){screens.forEach(n=>$(`${n}-screen`).hidden=n!==name);current=name;RaceAudio.setScene(name);RaceLayout.schedule();if(name==='game')requestAnimationFrame(RaceArena.layout);}
   function updateScale(){document.documentElement.style.setProperty('--scale',configuration.settings.display_scale);document.documentElement.style.fontSize=`${16*configuration.settings.display_scale}px`;}
   const action=(name,data={})=>emit(socket,name,data).catch(error=>toast(error.message));
   const confirm=message=>new Promise(resolve=>{
@@ -206,10 +207,11 @@
       ['Three missed answers','Every third unanswered question moves you back one level. Your phone shows No answers: 0/3, 1/3 or 2/3. After the penalty, the counter resets. Misses do not have to be consecutive; frozen rounds do not count.','lion','sad',null],
       ['Choose your power-up','You have five seconds while the laptop says Preparing. Tap Freeze or Backward, then tap an opponent’s avatar. Tap Shield to protect yourself. One choice locks in for the round; wait without choosing to save your power-ups.','deer','idle','backward'],
       ['Earn a random refresh','Every five correct answers restores one randomly chosen power-up you have already used. They do not have to be consecutive. Track Next refill: 1/5 correct beside your power-ups. The counter resets after five, and the restored icon shines. If all are available, no extra is added.','camel','happy','shield'],
-      ['Play again together','After results, the host can choose Play Again to return everyone to the waiting room. Keep your phone page open, get ready again, and let new players fill any available spaces.','lamb','happy',null],
+      ['Play again together','After results, choose Rematch to race again with the same players, or Back to Waiting Room to add players and get ready again. Keep your phone page open.','lamb','happy',null],
       ['Set your sound level','Open Settings for separate background music and effects sliders. Race music starts at 25%. On your phone, open Sound for volume, mute or countdown sounds. Changes save on each device. Tap any game button to enable audio.','ant','idle',null],
     ];
     $('tutorial-cards').innerHTML=cards.map(([heading,text,animal,pose,power],i)=>`<article class="panel tutorial-card"><div class="tutorial-art tutorial-demo-${i}">${portrait(animal,pose)}${power==='shield'?'<div class="tutorial-shield"><div class="shield-bubble"></div></div>':''}${power?`<img class="power-icon" src="${Race.icon(power)}" alt="${title(power)}">`:''}</div><h2>${heading}</h2><p>${text}</p></article>`).join('');
+    RaceLayout.tutorial();
     screen('tutorial');
   }
   function networkError(message=''){
@@ -252,15 +254,21 @@
     $('network-dialog').setAttribute('aria-labelledby','network-detail-title');
     $('network-detail-title').textContent=mode==='wifi'?'Use your current Wi-Fi':'Connect through the laptop hotspot';
     $('network-wifi-help').hidden=mode!=='wifi';$('network-hotspot-help').hidden=mode!=='hotspot';
+    $('hotspot-device-count').hidden=mode!=='hotspot';
     $('network-wifi-tools').hidden=mode!=='wifi';
     $('network-name').hidden=mode!=='wifi';
     $('network-address-label').textContent=mode==='hotspot'?'Hotspot connection for the phones':'Connection for the phones';
     $('network-refresh').textContent=mode==='hotspot'?'Refresh hotspot':'Refresh connections';
+    RaceLayout.network(mode);
     $('network-address').innerHTML='';await refreshNetwork();
+    if(mode==='hotspot'&&networkMode==='hotspot'&&$('network-dialog').open){checkHotspotDevices();hotspotTimer=setInterval(checkHotspotDevices,4000);}
   }
-  $('network-yes').addEventListener('click',()=>chooseNetwork('wifi'));
+  $('network-yes').addEventListener('click',async()=>{
+    const proceed=await confirm({title:'Connect the laptop to your router',text:'For a more reliable connection, connect the laptop to your router with a LAN cable. Then connect the phones to the same router’s Wi-Fi. You can also try without a cable if your network allows devices to communicate.',yes:'Continue'});
+    if(proceed)chooseNetwork('wifi');
+  });
   $('network-no').addEventListener('click',()=>chooseNetwork('hotspot'));
-  $('network-refresh').addEventListener('click',refreshNetwork);
+  $('network-refresh').addEventListener('click',()=>{refreshNetwork();checkHotspotDevices();});
   $('network-use-hotspot').addEventListener('click',()=>{if(!networkBusy)chooseNetwork('hotspot');});
   $('repair-network').addEventListener('click',async()=>{
     if(networkBusy||networkMode!=='wifi')return;
@@ -289,7 +297,19 @@
     const profile=networkProfiles.find(p=>p.InterfaceAlias===adapter?.adapter);
     $('network-name').textContent=networkMode==='wifi'&&profile?.Name?`${adapter?.kind==='wifi'?'Connect every phone to Wi-Fi':'Laptop network'}: ${profile.Name}`:'';
   }
-  function stopNetworkTest(){clearInterval(networkTestTimer);networkTestTimer=null;$('network-test').open=false;}
+  function stopNetworkTest(){clearInterval(networkTestTimer);networkTestTimer=null;clearInterval(hotspotTimer);hotspotTimer=null;$('network-test').open=false;}
+  async function checkHotspotDevices(){
+    if(networkMode!=='hotspot'||!$('network-dialog').open||hotspotBusy)return;
+    hotspotBusy=true;
+    const label=$('hotspot-device-count');
+    if(!label.textContent)label.textContent='Hotspot devices: Checking…';
+    try{
+      const status=await api('/api/network/hotspot');
+      if(networkMode!=='hotspot'||!$('network-dialog').open)return;
+      label.textContent=status.available?(status.enabled?`Hotspot devices: ${status.connected} / ${status.capacity} connected`:'Hotspot is off · 0 devices connected'):'Hotspot devices: Count unavailable. Check Windows Mobile Hotspot settings.';
+    }catch(error){if(networkMode==='hotspot')label.textContent='Hotspot devices: Count unavailable. Check Windows Mobile Hotspot settings.';}
+    finally{hotspotBusy=false;RaceLayout.schedule();}
+  }
   async function checkPhoneConnection(){
     if(networkMode!=='wifi'||networkTestBusy||!$('network-test').open||!$('network-dialog').open||!$('network-address').value)return;
     networkTestBusy=true;
@@ -363,9 +383,12 @@
         await action('start_match',{exclude_players:excluded.map(p=>p.id)});
       }else if(name==='cancel'){
         if(await confirm({title:'Close this waiting room?',text:'Players will need to join a new room.'}))await action('cancel_room');
+      }else if(name==='restart'){
+        if(await confirm({title:'Restart this game?',text:'Start a new race with the same players. Current race progress will be cleared.',yes:'Restart game',no:'Keep playing'}))await action('restart_match');
       }else if(name==='end'){
         if(await confirm({title:'End this match?',text:'Finalize the current answers and show the standings.'}))await action('end_match');
-      }else if(name==='again')await action('return_lobby');
+      }else if(name==='rematch')await action('play_again');
+      else if(name==='again')await action('return_lobby');
       else if(name==='lobby')await action('return_lobby');
       else if(name==='menu'){overlay=true;screen('home');}
       else if(name==='settings'||name==='tutorial'){

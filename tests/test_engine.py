@@ -9,6 +9,21 @@ from game_engine import GameEngine, GameError
 from conftest import running, room, payload, question, finish_round
 
 
+def test_restart_preserves_players_and_resets_race_atomically(engine, clock):
+    players = running(engine)
+    old_match = engine.match['id']
+    engine.player(players[0])['level'] = 4
+    engine.connection(players[1], False)
+    with pytest.raises(GameError, match='reconnect'):
+        engine.act('restart_match')
+    assert engine.match['id'] == old_match and engine.player(players[0])['level'] == 4
+    engine.connection(players[1], True)
+    engine.act('restart_match')
+    assert engine.match['id'] != old_match and engine.match['round_number'] == 1
+    assert [p['id'] for p in engine.room['players']] == players
+    assert all(p['level'] == 0 and all(p['inventory'].values()) for p in engine.room['players'])
+
+
 @pytest.mark.parametrize('count', [2, 8])
 def test_complete_match_to_level_twenty(engine, clock, count):
     players = running(engine, count)

@@ -61,7 +61,7 @@ The desktop window retains a private local operator session. Opening the LAN URL
 - In the moderator's waiting room, choose **New Believers** for Beginner questions (Level 1), **Sunday School Teacher** for Beginner through Advanced (Levels 1–3), or **Pastor** for all levels. New rooms default to Pastor. Question order is randomized in balanced blocks across the selected levels. Category filters must include questions from each level in the selected mode.
 - Play history persists across matches. Within each difficulty, unseen questions/facts are prioritized, followed by the least recently played when that difficulty's fresh pool is exhausted. The supplied export's repetition keys also prevent differently worded versions of the same supplied fact from appearing in one match. Starting a new match does not erase question history; queued questions that were never drawn are not marked used.
 
-The host can end a match early using **End match** and confirmation. After a race, **Play Again / Add Players** returns the same players and character selections to the waiting room, resets readiness and restores chat. New players can fill available spaces. Starting the next race resets scores, timers and inventories.
+The host can end a match early using **End match** and confirmation. After a race, **Rematch** starts a new race with the same connected players. **Back to Waiting Room** returns players and character selections to the lobby, resets readiness and clears chat so new players can fill available spaces. Starting the next race resets scores, timers and inventories.
 
 ## Questions and local data
 
@@ -157,7 +157,9 @@ Use the executable path and port for your installation. Remove that specific rul
 - If someone leaves the lobby permanently, cancel and recreate the room. Active-match players are never silently removed.
 - If the splash reports missing artwork, repair the file and retry, or rerun setup to recreate optimized copies. Runtime startup does not download missing assets.
 
-If a phone cannot open the join page on shared Wi-Fi, choose **Host Game → Yes, use our Wi-Fi** and check the Wi-Fi name displayed on the laptop. Connect the phone to that same network. Expand **Phone won’t connect? Test the connection** and scan the test QR with the phone. This is a simple connection page that does not depend on joining a room or opening Socket.IO. When it loads, the laptop confirms that a phone reached it and the phone can open the game controller.
+If a phone cannot open the join page on shared Wi-Fi, choose **Host Game ? Yes, use our Wi-Fi** and check the Wi-Fi name displayed on the laptop. Connect the phone to that same network. Expand **Phone won?t connect? Test the connection** and scan the test QR with the phone. This is a simple connection page that does not depend on joining a room or opening Socket.IO. When it loads, the laptop confirms that a phone reached it and the phone can open the game controller. Repair and phone testing appear only for shared Wi-Fi; hotspot setup contains only hotspot instructions.
+
+The Mobile Hotspot setup page shows **Hotspot devices: X / capacity connected**, read from Windows and refreshed approximately every four seconds while that page is open. This counts devices connected to the hotspot, including phones that have not joined a race. It does not count stale ARP records or infer the number from game players. If Windows cannot provide a count, the page says Count unavailable. Reading the count does not turn the hotspot on or off.
 
 The test distinguishes the laptop listening on its LAN address from an actual phone reaching it. Opening the test locally on the laptop does not count as a successful phone test. If the laptop responds on its selected address but the phone cannot open the test, check for a different/guest Wi-Fi, VPN routing, or router device isolation. Use the laptop hotspot if that router blocks device-to-device traffic. The game does not change router or firewall settings. Stale or mismatched saved Wi-Fi/hotspot addresses automatically fall back to the currently available matching interface.
 
@@ -166,6 +168,12 @@ The test distinguishes the laptop listening on its LAN address from an actual ph
 Use **Exit Game** and confirm, or close the desktop window and confirm. The local game server stops with the window and saved match state is retained. **`shutdown_game.bat`** is available as a fallback; it verifies that the recorded process belongs to this project's `app.py` before stopping it. Launcher errors are shown in a Windows message box and recorded in `data/server.log`.
 
 ## Development and verification
+
+The established menu layouts are retained, with smaller artwork, margins, text and controls where needed to fit the viewport. The phone waiting room shows the player card, Ready button, inline Change character selector and chat together. Phone results show the personal result and standings together. Settings and instructions show their original cards together. Final standings use naturally sized rows instead of stretching to fill the screen. Chat history and native category lists retain their own scrolling when needed.
+
+Join-screen character cards are square, with four columns in portrait and one row on short landscape screens. They size to the space available without stretching. Mobile text-entry fields use a minimum 16px font to avoid iOS typing zoom; pinch zoom remains available. While typing a room code or nickname, the join page keeps its pre-keyboard height and all avatars remain present; the keyboard can overlay the lower page instead of hiding the picker. The mobile game layout, answer buttons, roster, power-ups and existing responsive behavior are unchanged by the menu restoration.
+
+Freeze and Backward presentation changes apply only to controllers. During a frozen round, the full-body character fills the upper player/power-up area. The timer stays in its existing position in front of the artwork, and the disabled answer area stays clear. Artwork scales to fit its container and leaves room for the timer and active notification. The Freeze notification names the attacker (or attackers). Attack notifications appear near the top, dismiss after four seconds, and do not reopen on later question/reveal snapshots. In landscape they stay over the player controls, clear of answer buttons. The existing blue snow and red Backward backgrounds remain.
 
 Install the optional development tools:
 
@@ -185,5 +193,7 @@ The browser QA script requires installed Google Chrome and an isolated server/da
 Stop that test server after testing. Use a fresh test database for each browser QA run. Screenshots and detailed results are written to `test-results/`. See **`TEST_RESULTS.md`** for the completed checks and the remaining physical-device checks.
 
 `tests/native_host.py` and `tests/native_check.py` verify the actual embedded WebView2 window against a separate database, with two controllers. The QA host alone enables a local debugging port; the normal game does not expose that port.
+
+Run `.venv\Scripts\python.exe tests\layout_browser_check.py` for isolated eight-player viewport checks, including the restored menu layouts, live hotspot count, long answers, timed mobile notifications, and two/eight-player results. It writes its report and actual browser screenshots to `test-results/screen-fit/` and never connects to the production game database.
 
 The only bundled browser library is the local MIT-licensed Socket.IO 4.8.1 client. All images, code and styles are served locally. No CDN is contacted at runtime. Flask-SocketIO runs in threading mode with simple-websocket for this single-laptop LAN application. Backend reference: https://flask-socketio.readthedocs.io/en/latest/ .

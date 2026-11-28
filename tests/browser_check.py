@@ -203,7 +203,7 @@ async def main():
         assert await host.locator('#results-table tr').count()==8
         winners=await host.locator('#winner-portraits .portrait').evaluate_all('els=>els.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};})')
         assert all(w['left']>=0 and w['right']<=1440 and w['width']>0 for w in winners)
-        await host.get_by_role('button',name='Play Again / Add Players',exact=True).click()
+        await host.get_by_role('button',name='Back to Waiting Room',exact=True).click()
         await host.locator('#lobby-screen').wait_for(state='visible')
         for _,phone in controllers:
             await phone.get_by_role('button',name='I’m Ready!',exact=True).click()
@@ -215,12 +215,12 @@ async def main():
         await host.get_by_role('button',name='End match',exact=True).click()
         await host.locator('#confirm-yes').click()
         await host.locator('#results-screen').wait_for(state='visible')
-        await host.get_by_role('button',name='Play Again / Add Players',exact=True).click()
+        await host.get_by_role('button',name='Back to Waiting Room',exact=True).click()
         await host.locator('#lobby-screen').wait_for(state='visible')
         await controllers[0][1].get_by_role('button',name='I’m Ready!',exact=True).wait_for(state='visible')
         assert await host.locator('#start-match').is_disabled()
         await host.get_by_role('button',name='How to Play',exact=True).click()
-        assert await host.locator('.tutorial-card').count()==6
+        assert await host.locator('.tutorial-card').count()==13
         await host.screenshot(path=str(OUT/'tutorial.png'))
         await host.get_by_role('button',name='Back',exact=True).click()
         await host.get_by_role('button',name='Cancel Room',exact=True).click()

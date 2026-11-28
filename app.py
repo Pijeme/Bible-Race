@@ -20,7 +20,7 @@ from database import Store
 from game_engine import GameEngine, GameError
 from services.assets import validate_assets
 from services.network import (addresses, advertised, validate_settings, preferred_address,
-                              open_hotspot_settings, network_profiles, check_local_server)
+                              open_hotspot_settings, network_profiles, check_local_server, hotspot_status)
 from services.questions import refresh_registered_bank
 from services.firewall import repair_firewall
 
@@ -43,6 +43,8 @@ class Runtime:
         self.limits = defaultdict(deque)
         self.connection_tests = {}
         self.profile_cache = (0, [])
+        self.hotspot_cache = (0, None)
+        self.hotspot_lock = threading.Lock()
 
     def profiles(self):
         checked, profiles = self.profile_cache
@@ -225,6 +227,18 @@ def create_app(database_path=DATABASE, testing=False, clock=time.time):
                            hotspot_available=any(a['hotspot'] for a in candidates))
         except (GameError, ValueError, TypeError) as exc:
             return jsonify(ok=False, error=str(exc)), 400
+
+    @app.get('/api/network/hotspot')
+    def hotspot_devices():
+        require_operator()
+        with runtime.hotspot_lock:
+            checked, status = runtime.hotspot_cache
+            if status is None or time.monotonic() - checked >= 3:
+                status = hotspot_status()
+                runtime.hotspot_cache = (time.monotonic(), status)
+        response = jsonify(ok=True, **status)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
 
     def connection_test(address):
         if not any(a['address'] == address for a in addresses()):
@@ -440,7 +454,7 @@ def create_app(database_path=DATABASE, testing=False, clock=time.time):
         return {'ok': True}
 
     host_actions = {'create_room', 'cancel_room', 'set_question_mode', 'start_match', 'play_again',
-                    'return_lobby', 'end_match'}
+                    'return_lobby', 'end_match', 'restart_match'}
 
     def handle(name, data):
         with runtime.lock:

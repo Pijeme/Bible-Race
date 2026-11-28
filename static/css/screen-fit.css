@@ -1,0 +1,293 @@
+/* Keep the established layouts and fit them with compact dimensions. */
+html, body { height: 100%; overflow: hidden; }
+body { --page-gap: clamp(6px,1.3dvh,14px); }
+.host-body #host-app, .host-body .screen { height: var(--app-height,100dvh); min-height: 0; }
+.host-body .page-screen { display: flex; flex-direction: column; padding: clamp(10px,2dvh,24px); overflow: hidden; }
+.page-header { flex-shrink: 0; margin-bottom: var(--page-gap); gap: 12px; }
+.page-header .wordmark { font-size: clamp(25px,4.8dvh,48px); }
+.page-header p { margin-top: 5px; font-size: clamp(12px,1.8dvh,16px); }
+.page-header .button { min-height: 36px; padding: 7px 13px; font-size: 13px; }
+/* Host waiting room */
+.lobby-layout { flex: 1; min-height: 0; grid-template-columns: minmax(220px,25%) minmax(0,1fr); gap: var(--page-gap); }
+.join-panel { padding: clamp(10px,1.6dvh,22px); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 5px; min-height: 0; }
+.join-panel h1 { font-size: clamp(22px,4dvh,38px); margin: 0; }
+.join-panel .eyebrow { font-size: clamp(10px,1.5dvh,13px); }
+.join-panel .qr { width: clamp(110px,22dvh,210px); height: clamp(110px,22dvh,210px); padding: 8px; margin: 0; }
+.join-panel .room-code { font-size: clamp(26px,4.6dvh,48px); margin: 0; }
+.join-panel .room-code-label { font-size: 10px; }
+.join-panel p, .join-panel .join-url { margin: 0; font-size: clamp(10px,1.5dvh,13px); line-height: 1.3; }
+.join-panel .quiet { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+.lobby-main { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr) minmax(195px,29%); gap: var(--page-gap); }
+.section-heading { margin: 0; }
+.section-heading h2 { font-size: clamp(17px,2.5dvh,24px); }
+.player-slots { min-height: 0; grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: var(--page-gap); }
+.player-slot { min-height: 0; padding: 5px; border-radius: 14px; }
+.player-slot .portrait { width: clamp(40px,10dvh,95px); height: clamp(40px,10dvh,95px); }
+.player-slot b { font-size: clamp(12px,1.8dvh,17px); }
+.player-slot .slot-status { font-size: clamp(10px,1.5dvh,13px); margin-top: 3px; }
+.lobby-bottom { min-height: 0; margin: 0; gap: var(--page-gap); }
+.lobby-bottom .chat-panel { padding: 10px; display: flex; flex-direction: column; min-height: 0; }
+.chat-panel h3 { margin: 0 0 5px; font-size: 13px; }
+.chat-panel .chat-messages { flex: 1; height: auto; min-height: 0; }
+.lobby-start { gap: 5px; min-width: 0; }
+.question-mode-field { gap: 3px; }
+.question-mode-field label, #start-hint { font-size: 12px; }
+.question-mode-field select { min-height: 34px; padding: 5px 28px 5px 8px; margin: 0; }
+.question-mode-field small { font-size: 10px; }
+.lobby-start .jumbo { min-height: 42px; font-size: 18px; padding: 5px 12px; }
+.lobby-start .quiet { min-height: 28px; padding: 3px; font-size: 12px; }
+/* Original menu cards, fitted by spacing and artwork size. */
+.host-body #settings-screen, .host-body #tutorial-screen { display: block; }
+.menu-content { transform-origin: top center; }
+.settings-layout { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: stretch; }
+.settings-card { padding: 12px 16px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 14px; align-content: start; font-size: 12px; }
+.settings-card h2, .settings-card p, .settings-card > button, .settings-card .check-label { grid-column: 1 / -1; margin: 0; }
+.settings-card h2 { font-size: 20px; margin-bottom: 4px; }
+.settings-card label { margin: 0; min-width: 0; }
+.settings-card input, .settings-card select { min-height: 32px; padding: 4px 8px; margin-top: 3px; }
+.settings-card:nth-child(3) > label { grid-column: 1 / -1; }
+.settings-card select[multiple] { height: clamp(90px,20dvh,180px); }
+.settings-card p, .settings-card .muted { font-size: 11px; line-height: 1.3; }
+.settings-card > button { width: fit-content; min-height: 32px; padding: 4px 12px; }
+.tutorial-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
+.tutorial-card { text-align: center; padding: 9px; }
+.tutorial-art { height: clamp(25px,5dvh,54px); margin-bottom: 5px; }
+.tutorial-art .portrait { width: clamp(25px,5dvh,54px); height: clamp(25px,5dvh,54px); }
+.tutorial-art .power-icon { width: 20px; height: 20px; }
+.tutorial-shield { width: 54px; height: 100%; }
+.tutorial-card h2 { font-size: clamp(12px,1.8dvh,18px); margin: 0 0 5px; }
+.tutorial-card p { font-size: clamp(10px,1.4dvh,14px); line-height: 1.35; }
+.tutorial-foot { margin: 10px auto 0; font-size: clamp(10px,1.5dvh,14px); line-height: 1.3; }
+/* Original celebration and naturally sized standings rows. */
+.host-body .results-screen { padding: clamp(12px,2dvh,24px) 4vw; }
+.results-content { height: auto; display: flex; flex-direction: column; gap: clamp(5px,1dvh,10px); }
+.results-content .wordmark { font-size: clamp(28px,5dvh,48px); }
+.results-content > .eyebrow, .results-content #winner-names { margin: 0; font-size: clamp(12px,1.8dvh,17px); }
+.results-content h1 { margin: 0; font-size: clamp(30px,5.4dvh,52px); }
+.winner-portraits { height: auto; gap: 12px; flex-shrink: 0; }
+.winner-portraits .portrait { width: clamp(70px,16dvh,165px); height: clamp(70px,16dvh,165px); min-width: 0; }
+#results-reason { margin: 0; font-size: clamp(12px,1.7dvh,15px); }
+.result-table-wrap { flex: none; overflow: hidden; margin: 0; padding: 7px 14px; }
+.result-table { table-layout: auto; height: auto; }
+.result-table th { padding: 7px 6px; font-size: clamp(11px,1.6dvh,14px); }
+.result-table td { padding: 6px; font-size: clamp(12px,1.7dvh,16px); }
+.table-player { gap: 9px; }
+.table-player .portrait { width: clamp(26px,4dvh,40px); height: clamp(26px,4dvh,40px); }
+.result-actions { gap: 12px; padding-top: 5px; }
+.result-actions .button { min-height: 40px; padding: 7px 17px; font-size: 14px; }
+/* Host setup dialogs */
+.network-dialog { max-height: none; padding: clamp(12px,2dvh,26px); overflow: hidden; }
+.network-dialog h2 { margin: 7px 0 12px; font-size: clamp(20px,3dvh,28px); }
+.network-dialog p, .network-dialog ol { font-size: clamp(12px,1.8dvh,15px); line-height: 1.35; }
+.network-dialog p { margin-bottom: 9px; }
+.network-dialog li { margin: 8px 0; }
+.network-dialog li p { margin: 6px 0 0; }
+.network-dialog label { margin: 9px 0; }
+.network-dialog select { min-height: 36px; padding-block: 6px; }
+.network-dialog .button { min-height: 36px; padding: 6px 13px; font-size: 13px; }
+.network-dialog .quiet { min-height: 28px; padding: 4px 8px; font-size: 12px; }
+.network-dialog .network-status { padding: 7px 10px; margin: 7px 0; }
+.network-dialog .network-repair { padding: 10px; margin: 0; }
+.network-dialog .network-test { margin: 0; padding: 8px; }
+.network-test .qr { width: clamp(85px,15dvh,140px); height: clamp(85px,15dvh,140px); padding: 6px; }
+.network-test p { margin-bottom: 6px; }
+.network-test code { font-size: 11px; }
+.network-test summary { display: flex; min-height: 28px; }
+.hotspot-device-count { color: #c4efdb; font-weight: 800; }
+.network-dialog .network-detail-actions { margin-top: 10px; }
+/* Controller viewport and its four pages */
+.controller-shell { height: var(--app-height,100dvh); min-height: 0; padding: max(7px,env(safe-area-inset-top)) 12px max(7px,env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: hidden; }
+.controller-brand { flex-shrink: 0; margin-bottom: 8px; min-height: 34px; }
+.controller-body .controller-brand .wordmark { font-size: clamp(19px,6.1vw,28px); }
+.controller-shell > section { flex: 1; min-height: 0; }
+#controller-game { display: flex; flex-direction: column; gap: 4px; }
+.controller-identity { position: relative; margin: 0; min-height: 20px; font-size: 12px; flex-shrink: 0; }
+.controller-identity strong { max-width: 42%; }
+.under-freeze .controller-identity { min-height: 44px; }
+.controller-identity > span:last-child { margin-left: auto; }
+.phone-freeze-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: grid; place-items: center; }
+.phone-freeze-badge img { width: 42px; height: 42px; filter: drop-shadow(0 0 6px #c2efff); }
+/* Only frozen controllers replace the upper controls with a large icy racer.
+   The timer keeps its layout position and paints in front of the artwork. */
+.under-freeze #controller-game { position: relative; }
+.under-freeze #game-player { position: static; }
+.under-freeze #controller-game .phone-freeze-badge { left: 0; top: 0; transform: none; width: 100%; height: 220px; z-index: 10; overflow: hidden; border-radius: 15px; pointer-events: none; background: radial-gradient(ellipse at center,#72c7e9 0%,#22577c 65%,#12365c 100%); }
+.under-freeze #controller-game .phone-freeze-badge img { position: absolute; left: 8px; top: var(--freeze-image-top,8px); width: calc(100% - 16px); height: max(0px,calc(100% - var(--freeze-image-top,8px) - var(--freeze-image-bottom,38px))); min-height: 0; max-height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px #c2efff); }
+.under-freeze #controller-game .phone-freeze-badge::before { content: ''; position: absolute; inset: -45px 0 0; background-image: radial-gradient(circle,#fff 1.5px,transparent 2.5px),radial-gradient(circle,#d5f5ff 2px,transparent 3px); background-size: 37px 47px,73px 79px; background-position: 0 0,18px 25px; opacity: .8; animation: frozen-snow 5s linear infinite; }
+@keyframes frozen-snow { to { transform: translateY(45px); } }
+@media (prefers-reduced-motion: reduce) { .under-freeze #controller-game .phone-freeze-badge::before { animation: none; } }
+.under-freeze #controller-game .controller-round { position: relative; z-index: 11; color: #e5f8ff; text-shadow: 0 1px 4px #06192e,0 0 4px #06192e; }
+.phone-players { flex-shrink: 0; gap: 4px; }
+.phone-player { padding: 3px 2px; gap: 2px; border-radius: 8px; min-height: 44px; }
+.phone-player .avatar-circle { width: clamp(24px,4.8dvh,38px); height: clamp(24px,4.8dvh,38px); }
+.phone-player b { font-size: 10px; }
+.phone-player span { font-size: 9px; }
+#powerup-inventory { flex-shrink: 0; margin: 3px 0 0; gap: 5px; }
+#powerup-inventory .powerup-button { min-height: 44px; padding: 3px 2px; font-size: 11px; display: grid; grid-template-columns: 20px auto; justify-content: center; column-gap: 4px; row-gap: 0; }
+#powerup-inventory .powerup-button small { grid-column: 1 / -1; }
+#powerup-inventory img { width: 20px; height: 20px; }
+#powerup-inventory small { font-size: 9px; }
+.powerup-refill-progress { flex-shrink: 0; font-size: 10px; padding-top: 0; }
+.phone-no-answer-count { padding: 2px 4px; }
+.controller-round { flex-shrink: 0; margin: 3px 0 0; min-height: 30px; font-size: 10px; }
+.controller-round strong { font-size: 29px; }
+.phone-status { flex-shrink: 0; min-height: 22px; padding: 2px; font-size: 12px; }
+#phone-content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.phone-answers { display: grid; grid-template-columns: 1fr; gap: 5px; flex: 1; min-height: 0; font-size: clamp(12px,2.2dvh,16px); }
+.phone-answer { min-height: 0; padding: 6px 8px; border-radius: 10px; font-size: inherit; line-height: 1.2; gap: 7px; overflow-wrap: anywhere; }
+.phone-answer .answer-letter { width: 23px; height: 23px; margin: 0; font-size: 12px; }
+.phone-answer > span:last-child { min-width: 0; }
+.phone-reveal { margin: 0; padding: 5px 8px !important; flex-shrink: 0; border-radius: 10px !important; }
+.controller-shell .phone-reveal h2 { font-size: 12px; }
+.phone-reveal p { margin: 2px 0 0; font-size: 11px; }
+.powerup-help { margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; min-height: 0; padding: 8px !important; }
+.powerup-help .portrait { width: clamp(40px,13dvh,100px); height: clamp(40px,13dvh,100px); }
+.controller-shell .powerup-help h2 { margin: 5px 0; font-size: clamp(15px,2.5dvh,21px); }
+.powerup-help p { margin: 4px 0; font-size: 12px; }
+/* Brief attack notification at the top; it never takes space from answers. */
+.controller-body .phone-attack-warning, .controller-body.under-freeze .phone-attack-warning.freeze-notice { position: fixed; inset: max(42px,env(safe-area-inset-top)) 10px auto; z-index: 180; width: min(calc(100% - 20px),500px); margin: 0 auto; padding: 9px 12px; border-radius: 15px; background: #4e182bee; border: 1px solid #ffb29b; box-shadow: 0 8px 25px #0007; pointer-events: none; backdrop-filter: blur(9px); animation: attack-arrives .2s ease-out; }
+.controller-body .phone-attack-warning strong { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.phone-attack-warning strong img { width: 23px; height: 23px; }
+.controller-body .phone-attack-warning p { margin: 3px 0 0; font-size: 11px; line-height: 1.3; }
+.controller-body.under-freeze .phone-attack-warning.freeze-notice { text-align: left; background: #123c58ee; border-color: #c3f1ff; }
+.controller-body.under-freeze .phone-attack-warning.freeze-notice strong { justify-content: flex-start; }
+.controller-body .phone-attack-warning.protected { background: #123c58ee; }
+@keyframes phone-notification { 0% { opacity: 0; transform: translateY(-12px); } 6%,90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-8px); } }
+.controller-body .phone-attack-warning, .controller-body.under-freeze .phone-attack-warning.freeze-notice { animation: phone-notification 4s ease both; }
+@media (prefers-reduced-motion: reduce) { .controller-body .phone-attack-warning { animation: none; } }
+/* Original phone join, waiting and results pages; only dimensions compact. */
+#controller-join { display: flex; flex-direction: column; gap: 5px; }
+.controller-intro { text-align: center; margin: 4px 0; }
+.controller-intro h1 { font-size: clamp(20px,3.4dvh,28px); margin: 0 0 3px; }
+.controller-intro p, #join-help { font-size: 12px; margin: 0; line-height: 1.3; }
+#join-form { display: flex; flex-direction: column; gap: 6px; flex: none; min-height: 0; }
+#join-form > .panel { padding: 10px 14px; border-radius: 20px; }
+#join-form label { font-size: 12px; margin: 0 0 6px; }
+#join-form label:last-child { margin-bottom: 0; }
+/* iOS zooms small input fonts. Keep editable phone text at 16px, with pinch zoom available. */
+.controller-body input, .controller-body textarea, .controller-body select { font-size: 16px !important; }
+#join-form input { min-height: 36px; padding: 5px 9px; margin-top: 3px; }
+.controller-shell #join-form h2 { margin: 2px 0 0; font-size: 15px; }
+#character-gallery { flex: none; align-self: center; min-height: 0; margin: 0; grid-template-rows: repeat(2,minmax(0,1fr)); gap: 6px; }
+#character-gallery .character-option { aspect-ratio: 1; min-height: 0; padding: 2px; font-size: clamp(9px,calc(var(--picker-tile,70px) * .16),12px); line-height: 1.1; }
+#character-gallery .portrait { width: calc(var(--picker-tile,70px) * .55); height: calc(var(--picker-tile,70px) * .55); flex-shrink: 0; }
+#character-gallery .character-option:has(small) .portrait { width: calc(var(--picker-tile,70px) * .34); height: calc(var(--picker-tile,70px) * .34); }
+#character-gallery small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 7px; line-height: 1.1; padding: 0; }
+.character-option { padding: 4px 2px; border-radius: 12px; font-size: 12px; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.character-option img { height: clamp(28px,8dvh,70px); min-height: 0; flex-shrink: 1; }
+.character-option small { font-size: 8px; padding: 2px; }
+#join-button, #ready-button { min-height: 40px; flex-shrink: 0; padding: 6px 12px; font-size: 16px; }
+#controller-lobby { display: flex; flex-direction: column; gap: 7px; }
+.controller-shell .controller-player.panel { padding: 10px 14px; border-radius: 20px; flex-shrink: 0; }
+.controller-player .portrait { width: clamp(45px,10dvh,80px); height: clamp(45px,10dvh,80px); }
+.controller-shell .controller-player h2 { margin: 0 0 4px; font-size: 20px; }
+.controller-player p { font-size: 12px; }
+.waiting-title { margin: 3px 0; flex-shrink: 0; }
+.waiting-title h1 { font-size: clamp(22px,3.7dvh,30px); margin: 0 0 5px; }
+.waiting-title p { margin: 0; font-size: 12px; }
+#change-character { margin: 0; flex-shrink: 0; }
+#change-character summary { min-height: 28px; font-size: 13px; }
+#change-gallery { margin: 3px 0 0; gap: 4px; }
+#change-gallery .character-option { font-size: 10px; padding: 2px; }
+#change-gallery .portrait { width: 32px; height: 32px; }
+.controller-shell .controller-chat.panel { flex: 1; min-height: 0; max-height: 250px; margin: 0; padding: 10px 14px; display: flex; flex-direction: column; border-radius: 20px; }
+.controller-shell .controller-chat h2 { margin: 0 0 5px; font-size: 16px; }
+.controller-chat .chat-messages { flex: 1; min-height: 0; height: auto; }
+.controller-chat form { flex-shrink: 0; margin-top: 5px; }
+.controller-chat input { min-height: 36px; padding: 5px 8px; }
+.controller-chat .button { min-height: 36px; padding: 5px 12px; }
+#controller-results, #phone-results { display: flex; flex-direction: column; min-height: 0; }
+#phone-results { flex: 1; gap: 7px; }
+.controller-shell #phone-results > .panel { flex: none; min-height: 0; margin: 0; padding: 8px 12px; border-radius: 20px; }
+.phone-result-card { text-align: center; }
+.phone-result-card > .portrait { width: clamp(40px,10dvh,90px); height: clamp(40px,10dvh,90px); }
+.phone-result-card h1 { margin: 0 0 3px; font-size: 25px; }
+.phone-result-card p { margin: 2px 0; font-size: 12px; }
+.phone-result-card > strong { font-size: 12px; }
+.phone-result-card .result-stats { margin: 6px 0; gap: 6px; }
+.result-stats div { padding: 5px 3px; font-size: 11px; }
+.result-stats b { margin-bottom: 1px; font-size: 20px; }
+.phone-ranking { min-height: 26px; padding: 3px; gap: 8px; font-size: 12px; }
+.phone-ranking .portrait { width: 26px; height: 26px; }
+#phone-results > p { margin: 0; padding: 3px; font-size: 11px; flex: none; }
+#phone-results > .powerup-help { padding: 2px !important; display: block; line-height: 1.2; }
+.audio-controls { margin: 0; }
+.controller-body .audio-controls { margin: 0 0 0 8px; }
+.audio-settings { max-height: calc(var(--app-height,100dvh) - 65px); }
+.audio-settings input[type=range] { min-height: 24px; }
+.audio-settings label { margin-bottom: 0; }
+@media (max-height: 540px) {
+  .audio-settings { gap: 6px; padding: 10px; }
+  .audio-settings input[type=range] { margin-top: 2px; }
+  .audio-settings button { padding: 5px; font-size: 12px; }
+  #controller-game { gap: 3px; }
+  .controller-shell .phone-player { min-height: 32px; padding: 2px; }
+  .under-freeze .controller-identity { min-height: 28px; }
+  .phone-freeze-badge, .phone-freeze-badge img { width: 28px; height: 28px; }
+  .controller-round { margin-top: 0; }
+  .controller-shell .phone-status { min-height: 16px; line-height: 1.2; }
+}
+/* A long question can grow its compact panel without creating a scrollbar. */
+.game-screen .question-dock { height: auto; }
+.game-screen .host-question { max-height: none; overflow: visible; }
+.game-hud .match-actions { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.game-hud .match-actions .quiet { min-height: 0; padding: 4px 8px; line-height: 1.2; font-size: clamp(10px,1vw,13px); white-space: nowrap; }
+.game-hud .restart-text { color: #8cf0a9; }
+.game-hud .restart-text:hover { color: #c7ffd5; }
+@media (max-height: 600px) {
+  .controller-brand { min-height: 28px; margin-bottom: 5px; }
+  .controller-body .audio-controls summary { min-height: 28px; height: 28px; }
+  .phone-player .avatar-circle { width: 24px; height: 24px; }
+  .phone-player { display: grid; grid-template-columns: 24px minmax(0,1fr); grid-template-rows: auto auto; min-height: 40px; column-gap: 3px; }
+  .phone-player .avatar-circle { grid-row: 1 / 3; }
+  .phone-player b { text-align: left; }
+  .phone-player > span:last-child { text-align: left; font-size: 8px; }
+  .phone-freeze-badge, .phone-freeze-badge img { width: 32px; height: 32px; }
+  .phone-status { font-size: 11px; min-height: 18px; }
+  .controller-round { min-height: 25px; }
+  .controller-round strong { font-size: 25px; }
+}
+
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #join-form > .panel { padding: 6px 10px; }
+  #controller-lobby { gap: 4px; }
+  .controller-shell .controller-player.panel { padding: 4px 10px; }
+  .controller-player .portrait { width: 30px; height: 30px; }
+  .controller-shell .controller-player h2 { font-size: 16px; margin-bottom: 1px; }
+  .controller-player p { font-size: 10px; }
+  .waiting-title { margin: 0; }
+  .waiting-title h1 { font-size: 18px; margin-bottom: 2px; }
+  .waiting-title p { font-size: 10px; line-height: 1.2; }
+  #ready-button { min-height: 30px; padding: 3px; font-size: 14px; }
+  #change-character summary { min-height: 22px; font-size: 12px; }
+  #change-gallery { grid-template-columns: repeat(8,minmax(0,1fr)); gap: 3px; }
+  #change-gallery .portrait { width: 20px; height: 20px; }
+  #change-gallery .character-option { min-height: 28px; font-size: 8px; line-height: 1.1; padding: 1px; }
+  #change-gallery .character-option small { font-size: 6px; padding: 0; }
+  .controller-shell .controller-chat.panel { padding: 5px 10px; }
+  .controller-shell .controller-chat h2 { font-size: 13px; margin-bottom: 2px; }
+  .controller-chat form { margin-top: 3px; }
+  .controller-chat input, .controller-chat .button { min-height: 30px; padding-block: 3px; }
+  #phone-results { gap: 3px; }
+  .controller-shell #phone-results > .panel { padding: 4px 8px; }
+  .phone-result-card > .portrait { width: 24px; height: 24px; }
+  .phone-result-card h1 { font-size: 18px; margin: 0; }
+  .phone-result-card p { font-size: 9px; line-height: 1.15; margin: 1px 0; }
+  .phone-result-card > strong { font-size: 10px; }
+  .phone-result-card .result-stats { margin: 2px 0; }
+  .result-stats div { padding: 2px; font-size: 9px; }
+  .result-stats b { font-size: 14px; }
+  .phone-ranking { padding: 1px; min-height: 18px; font-size: 10px; }
+  .phone-ranking .portrait { width: 16px; height: 16px; }
+  #phone-results > p { font-size: 9px; line-height: 1.2; padding: 1px; }
+  .controller-body .phone-attack-warning, .controller-body.under-freeze .phone-attack-warning.freeze-notice { left: max(12px,calc((100vw - 540px) / 2 + 12px)); right: auto; width: 180px; margin: 0; padding: 7px; }
+  #controller-game { display: grid; grid-template-columns: minmax(180px,34%) minmax(0,1fr); grid-template-rows: auto auto auto auto auto minmax(0,1fr); gap: 4px 10px; }
+  .controller-identity { grid-column: 1; grid-row: 1; }
+  #phone-players { grid-column: 1; grid-row: 2; }
+  #powerup-inventory { grid-column: 1; grid-row: 3; }
+  .powerup-refill-progress { grid-column: 1; grid-row: 4; font-size: 8px; gap: 2px; }
+  .controller-round { grid-column: 1; grid-row: 5; }
+  #phone-status { grid-column: 2; grid-row: 1; }
+  #phone-content { grid-column: 2; grid-row: 2 / 7; }
+}
