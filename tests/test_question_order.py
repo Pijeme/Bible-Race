@@ -148,3 +148,40 @@ def test_category_filter_only_needs_difficulties_in_selected_mode(engine, store)
     engine.act('set_question_mode', {'question_mode': 'new_believers'})
     engine.act('start_match')
     assert engine.match['round']['question']['difficulty'] == 'Beginner'
+
+
+def test_daniel_lions_den_variants_share_a_fact_key():
+    import json
+    from config import ROOT
+    content = json.loads((ROOT/'question bank.json').read_text(encoding='utf-8'))
+    ids = {'QB-BELL-DANIEL-0005', 'B-326', 'B-336'}
+    bank = [q for q in content['questions'] if q['id'] in ids]
+    keys = load_repeat_keys(bank)
+    shared = set.intersection(*(keys[qid] for qid in ids))
+    assert any(key.startswith('fact:') for key in shared)
+    for seed in range(10):
+        order = balanced_question_order([dict(q, difficulty=q['stage']) for q in bank],
+                                        repeat_keys=keys, rng=random.Random(seed))
+        assert len(order) == 1
+
+
+def test_restored_queue_skips_used_ids_and_newly_linked_fact_variants(engine, store, clock):
+    running(engine)
+    used = engine.match['round']['question']['id']
+    other, fresh = [qid for qid in engine.question_catalog if qid != used][:2]
+    engine.match['question_pool'] = [fresh, other, used]
+    engine._commit('test_stale_queue')
+    restored = GameEngine(store, clock)
+    restored.repeat_keys[used].add('fact:now-linked')
+    restored.repeat_keys[other].add('fact:now-linked')
+    restored._next_round(clock())
+    assert restored.match['round']['question']['id'] == fresh
+    assert restored.match['used_questions'] == [used, fresh]
+
+
+def test_stale_queue_finishes_when_only_duplicate_facts_remain(engine, clock):
+    running(engine)
+    used = engine.match['round']['question']['id']
+    engine.match['question_pool'] = [used, used]
+    engine._next_round(clock())
+    assert engine.match['reason'] == 'question_bank_exhausted'

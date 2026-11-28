@@ -7,12 +7,29 @@ import ctypes
 import json
 import threading
 import time
+from types import SimpleNamespace
 from urllib.request import urlopen
 
 from config import DATA
 
 
-def secondary_screens():
+def secondary_screens(window=None):
+    # pywebview's move API scales coordinates by the *current* screen DPI.
+    # Use WinForms monitor rectangles consistently for Windows placement.
+    try:
+        from System.Windows.Forms import Screen
+        monitors = list(Screen.AllScreens)
+        if len(monitors) < 2:
+            return []
+        current = Screen.FromControl(window.native).DeviceName if window is not None and window.native else None
+        selected = getattr(window, '_race_display_name', None)
+        candidates = [s for s in monitors if s.DeviceName == selected] if selected else []
+        if not candidates:
+            candidates = [s for s in monitors if s.DeviceName != current] if current else [s for s in monitors if not s.Primary]
+        return [SimpleNamespace(x=s.Bounds.X, y=s.Bounds.Y, width=s.Bounds.Width,
+                height=s.Bounds.Height, name=s.DeviceName, native_screen=s) for s in candidates]
+    except ImportError:
+        pass
     import webview
     screens = webview.screens
     primary = next((s for s in screens if s.x <= 0 < s.x + s.width and s.y <= 0 < s.y + s.height), None)
@@ -20,15 +37,54 @@ def secondary_screens():
 
 
 def move_to_secondary(window):
-    screens = secondary_screens()
+    screens = secondary_screens(window)
     if not screens:
         raise ValueError('The second screen is no longer connected.')
     screen = screens[0]
+    if getattr(screen, 'native_screen', None) is not None:
+        _place_windows_display(window, screen)
+        window._race_display_name = screen.name
+        return
     if window.native and window.native.is_fullscreen:
         window.toggle_fullscreen()
     window.restore()
     window.move(screen.x + 20, screen.y + 20)
     window.toggle_fullscreen()
+
+
+def _place_windows_display(window, screen):
+    """Restore, fit, move and enter fullscreen atomically on the GUI thread."""
+    from System import Action
+    from System.Drawing import Rectangle
+    from System.Windows.Forms import Screen, FormWindowState
+    native = window.native
+    errors = []
+
+    def place():
+        try:
+            target = next((s for s in Screen.AllScreens if s.DeviceName == screen.name), None)
+            if target is None:
+                raise ValueError('The second screen is no longer connected.')
+            bounds = target.Bounds
+            if native.is_fullscreen:
+                native.toggle_fullscreen()
+            native.WindowState = FormWindowState.Normal
+            # First fit entirely on the target so fullscreen cannot choose the
+            # laptop because most of the restored window overlaps its screen.
+            native.Bounds = Rectangle(bounds.X + 10, bounds.Y + 10,
+                                      min(960, bounds.Width - 20), min(640, bounds.Height - 20))
+            native.toggle_fullscreen()
+            if Screen.FromControl(native).DeviceName != target.DeviceName:
+                raise RuntimeError('The game did not move to the selected display. Set Windows projection to Extend, then try again.')
+        except Exception as exc:
+            errors.append(exc)
+
+    if native.InvokeRequired:
+        native.Invoke(Action(place))
+    else:
+        place()
+    if errors:
+        raise errors[0]
 
 
 def focus_existing_window(pid):

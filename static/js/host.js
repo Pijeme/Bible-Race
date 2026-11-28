@@ -8,7 +8,7 @@
   const phases={powerups:'Preparing',effects:'Preparing',question:'Answer the question',reveal:'The answer is…',movement:'On the move!',finished:'Race complete'};
   let networkMode=null, networkBusy=false, networkOverlayBefore=false;
   let networkAdapters=[], networkProfiles=[], networkTestTimer=null, networkTestBusy=false;
-  function screen(name){screens.forEach(n=>$(`${n}-screen`).hidden=n!==name);current=name;if(name==='game')requestAnimationFrame(RaceArena.layout);}
+  function screen(name){screens.forEach(n=>$(`${n}-screen`).hidden=n!==name);current=name;RaceAudio.setScene(name);if(name==='game')requestAnimationFrame(RaceArena.layout);}
   function updateScale(){document.documentElement.style.setProperty('--scale',configuration.settings.display_scale);document.documentElement.style.fontSize=`${16*configuration.settings.display_scale}px`;}
   const action=(name,data={})=>emit(socket,name,data).catch(error=>toast(error.message));
   const confirm=message=>new Promise(resolve=>{
@@ -161,6 +161,7 @@
     if(state&&s.version<state.version)return;
     if((!state||state.initializing)&&s.room?.status==='finished')finishedOnLaunch=s.room.match.id;
     state=s;Race.sync(s.server_time);
+    RaceAudio.update(s,replay);
     const room=s.room;
     if(!room||room.status==='cancelled'){
       if(!overlay)screen('home');lastRoom=null;return;
@@ -174,6 +175,7 @@
     const m=state.room.match,t=Race.countdown(Math.min(m.phase_deadline||m.deadline,m.deadline));
     $('hud-match-time').textContent=Race.clock(m.deadline-Race.now());
     $('hud-countdown').textContent=t;$('hud-countdown').classList.toggle('urgent',t<=5&&m.phase==='question');
+    RaceAudio.tick(m,t);
   }
   async function settings(){
     configuration=await api('/api/config');
@@ -193,12 +195,19 @@
   }
   function tutorial(){
     const cards=[
-      ['Answer correctly','You can change your answer until time runs out. A correct answer takes you forward one level.','donkey','happy',null],
+      ['Answer correctly','Read the question on the laptop and tap an answer on your phone. You can change it until time runs out. A correct answer takes you forward one level.','donkey','happy',null],
       ['Answer incorrectly','A wrong answer moves you back one level. You can never go below Start.','lion','sad',null],
-      ['Freeze an opponent','They miss one question. A frozen round never counts as unanswered.','lamb','frozen','freeze'],
+      ['Freeze an opponent','They miss one question. Their phone turns icy blue and shows their frozen racer. A frozen round never counts as unanswered. Answering and power-up selection resume next round.','lamb','frozen','freeze'],
       ['Send someone backward','Push an opponent back one level before their answer movement. Multiple attacks add up.','deer','surprised','backward'],
       ['Protect your racer','Shield blocks every Freeze and Backward attack for one round.','camel','idle','shield'],
-      ['Endure to the finish!','Reach Level 20 to win. After 30 minutes, the final standings decide.','ant','happy',null],
+      ['Endure to the finish!','Reach Level 20 to win and walk through the gate. After 30 minutes, highest level wins; ties use most correct answers, then fewest unanswered questions, then shared victory.','ant','happy',null],
+      ['Join with 2–8 players','Connect phones and laptop to the same Wi-Fi or laptop hotspot. Scan the waiting-room QR, choose a name and animal, then press Ready. The host can start with two ready players; anyone not ready or disconnected is removed after a warning.','eagle','idle',null],
+      ['Choose the question level','The moderator chooses in the waiting room: New Believers uses Level 1; Sunday School Teacher uses Levels 1–3; Pastor uses all levels. Questions are shuffled across the chosen difficulties without repeating in a match.','dove','idle',null],
+      ['Three missed answers','Every third unanswered question moves you back one level. Your phone shows No answers: 0/3, 1/3 or 2/3. After the penalty, the counter resets. Misses do not have to be consecutive; frozen rounds do not count.','lion','sad',null],
+      ['Choose your power-up','You have five seconds while the laptop says Preparing. Tap Freeze or Backward, then tap an opponent’s avatar. Tap Shield to protect yourself. One choice locks in for the round; wait without choosing to save your power-ups.','deer','idle','backward'],
+      ['Earn a random refresh','Every five correct answers restores one randomly chosen power-up you have already used. They do not have to be consecutive. Track Next refill: 1/5 correct beside your power-ups. The counter resets after five, and the restored icon shines. If all are available, no extra is added.','camel','happy','shield'],
+      ['Play again together','After results, the host can choose Play Again to return everyone to the waiting room. Keep your phone page open, get ready again, and let new players fill any available spaces.','lamb','happy',null],
+      ['Set your sound level','Open Settings for separate background music and effects sliders. Race music starts at 25%. On your phone, open Sound for volume or mute. In the waiting room, tap Play laptop music to check playback; it stops when the race starts. Changes save on each device.','ant','idle',null],
     ];
     $('tutorial-cards').innerHTML=cards.map(([heading,text,animal,pose,power],i)=>`<article class="panel tutorial-card"><div class="tutorial-art tutorial-demo-${i}">${portrait(animal,pose)}${power==='shield'?'<div class="tutorial-shield"><div class="shield-bubble"></div></div>':''}${power?`<img class="power-icon" src="${Race.icon(power)}" alt="${title(power)}">`:''}</div><h2>${heading}</h2><p>${text}</p></article>`).join('');
     screen('tutorial');

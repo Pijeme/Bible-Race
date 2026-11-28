@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const {$,esc,title,portrait,emit,toast}=Race;
+  RaceAudio.preload();
   let token='';try{token=localStorage.getItem('bible-race-token')||'';}catch{}
   const socket=io({auth:cb=>cb({token}),autoConnect:false});
   Race.bindConnection(socket);
@@ -36,7 +37,7 @@
     const key=room.chat.map(m=>m.id).join();
     if(lastChat!==key){lastChat=key;$('controller-chat-messages').innerHTML=room.chat.map(m=>`<div class="chat-line">${portrait(m.character)}<p><b>${esc(m.nickname)}</b> ${esc(m.message)}</p></div>`).join('')||'<p class="chat-empty">Say hello to your fellow racers!</p>';$('controller-chat-messages').scrollTop=$('controller-chat-messages').scrollHeight;}
   }
-  let submittingPower=false, rosterMarkup='';
+  let submittingPower=false, rosterMarkup='', inventoryMarkup='';
   function inventory(){
     const {me,room}=state, m=room.match;
     const can=m.phase==='powerups'&&!me.choice&&!submittingPower&&socket.connected&&roundTimeLeft(m)>0;
@@ -54,13 +55,16 @@
         <b>${esc(p.nickname)}</b><span>${outcome?`${label} · L${p.level}`:label}</span></button>`;
     }).join('');
     if(cards!==rosterMarkup){$('phone-players').innerHTML=cards;rosterMarkup=cards;}
-    $('powerup-inventory').innerHTML=['freeze','backward','shield'].map(k=>{
+    const powerups=['freeze','backward','shield'].map(k=>{
       const selected=armed===k||me.choice?.type===k;
-      const refreshed=me.refreshed_powerup===k;
+      const refreshed=me.refreshed_powerup===k&&me.inventory[k];
       const label=me.choice?.type===k?'Locked in':refreshed?'Refreshed!':me.inventory[k]?'1 available':'Used';
       return `<button class="powerup-button ${selected?'selected':''} ${refreshed?'refreshed':''}" data-powerup="${k}" aria-pressed="${selected}" ${!can||!me.inventory[k]?'disabled':''}>
         <img src="${Race.icon(k)}" alt=""><span>${title(k)}</span><small>${label}</small></button>`;
     }).join('');
+    if(powerups!==inventoryMarkup){$('powerup-inventory').innerHTML=powerups;inventoryMarkup=powerups;}
+    const progress=`${me.correct%5}/5 correct`;
+    if($('powerup-refill-count').textContent!==progress)$('powerup-refill-count').textContent=progress;
     if(armed)$('phone-status').textContent=`Tap a racer to use ${title(armed)}`;
   }
   function questionContent(m,me){
@@ -139,6 +143,7 @@
     const previousMatch=state?.room?.match;
     const oldRound=previousMatch?.round_id;
     state=s;Race.sync(s.server_time);
+    RaceAudio.update(s,reconnectingAudio);reconnectingAudio=false;
     const playing=s.room?.status==='playing'&&s.room.match.phase!=='gate_walk';
     const frozen=Boolean(playing&&s.me?.frozen), backward=Boolean(playing&&s.me?.backward);
     document.body.classList.toggle('under-freeze',frozen);
@@ -157,6 +162,7 @@
   function timers(){
     if(!state?.me||state.room.status!=='playing')return;
     const m=state.room.match,t=roundTimeLeft(m);
+    RaceAudio.tick(m,t);
     $('phone-timer').textContent=t;$('phone-timer').classList.toggle('urgent',t<=5&&m.phase==='question');
     $('phone-match-time').textContent=Race.clock(m.deadline-Race.now())+' match left';
     if(m.phase==='question'){
@@ -178,6 +184,7 @@
       if(character){
         if(character.dataset.change==='true')await action('select_character',{character:character.dataset.character});
         else{selected=character.dataset.character;gallery('character-gallery');$('join-button').disabled=state?.room?.status!=='lobby';}
+        RaceAudio.play('character_selected');
         return;
       }
       const answer=e.target.closest('[data-answer]');
@@ -187,7 +194,7 @@
         if(answer.disabled||sending||m?.phase!=='question'||roundTimeLeft(m)===0||state.me?.answer?.choice===choice)return;
         sending=true;
         timers();
-        try{await action('submit_answer',{choice});}
+        try{await action('submit_answer',{choice});RaceAudio.play('answer_selected');}
         finally{sending=false;timers();}
         return;
       }
@@ -198,13 +205,14 @@
         const kind=power?.dataset.powerup||targeting;
         if(power&&kind!=='shield'){
           targeting=targeting===kind?null:kind;
+          RaceAudio.play('powerup_selected');
           game();
           return;
         }
         if(!kind)return;
         submittingPower=true;
         inventory();
-        try{await action('powerup_selected',{type:kind,target:target?.dataset.target});targeting=null;}
+        try{await action('powerup_selected',{type:kind,target:target?.dataset.target});targeting=null;RaceAudio.play('powerup_selected');}
         finally{submittingPower=false;if(state?.room?.status==='playing')game();}
       }
     }catch(error){toast(error.message);}
@@ -218,12 +226,13 @@
       socket.auth={token};
     }catch(error){toast(error.message);}finally{sending=false;if(!state?.me)join();}
   });
-  $('ready-button').addEventListener('click',()=>action('player_ready',{ready:!state.me.ready}).catch(e=>toast(e.message)));
+  $('ready-button').addEventListener('click',()=>action('player_ready',{ready:!state.me.ready}).then(()=>RaceAudio.play('player_ready')).catch(e=>toast(e.message)));
   $('chat-form').addEventListener('submit',async e=>{
     e.preventDefault();const input=e.target.elements.message;
     try{await action('lobby_message',{message:input.value});input.value='';}catch(error){toast(error.message);}
   });
-  socket.on('connect',()=>{$('controller-connection').textContent='Connected';socket.emit('request_snapshot',{});});
+  let reconnectingAudio=true;
+  socket.on('connect',()=>{reconnectingAudio=true;$('controller-connection').textContent='Connected';socket.emit('request_snapshot',{});});
   socket.on('disconnect',()=>{$('controller-connection').textContent='Reconnecting…';});
   socket.on('state_snapshot',render);socket.connect();setInterval(timers,100);
 })();

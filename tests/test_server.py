@@ -40,7 +40,7 @@ def test_display_controls_require_local_operator_and_csrf(server, monkeypatch):
     app, io = server
     calls = []
     app.extensions['race'].desktop_window = object()
-    monkeypatch.setattr('services.desktop.secondary_screens', lambda: [object()])
+    monkeypatch.setattr('services.desktop.secondary_screens', lambda window=None: [object()])
     monkeypatch.setattr('services.desktop.move_to_secondary', lambda window: calls.append(window))
     phone = app.test_client()
     host = operator_client(app)
@@ -56,7 +56,7 @@ def test_second_display_moves_and_fills_window(monkeypatch):
     from types import SimpleNamespace
     from services.desktop import move_to_secondary
     screen = SimpleNamespace(x=-1920, y=0, width=1920, height=1080)
-    monkeypatch.setattr('services.desktop.secondary_screens', lambda: [screen])
+    monkeypatch.setattr('services.desktop.secondary_screens', lambda window=None: [screen])
     class Window:
         native = SimpleNamespace(is_fullscreen=True)
         calls = []

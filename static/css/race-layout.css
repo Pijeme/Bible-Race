@@ -227,6 +227,8 @@
 #powerup-inventory .powerup-button.refreshed {
   opacity: 1; border-color: #ffde78; background: #5a421b; box-shadow: 0 0 10px #ffd65c9c;
 }
+.powerup-refill-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 3px 0; color: #bfdfdc; font-size: .7rem; }
+.powerup-refill-progress strong { color: #ffdf80; font-variant-numeric: tabular-nums; }
 #powerup-inventory .refreshed small { color: #ffebaa; }
 #powerup-inventory .refreshed img {
   filter: drop-shadow(0 0 4px #ffe477); animation: powerup-shine .95s ease-in-out infinite alternate;

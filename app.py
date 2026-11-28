@@ -306,7 +306,7 @@ def create_app(database_path=DATABASE, testing=False, clock=time.time):
         from services.desktop import secondary_screens
         try:
             native = getattr(runtime.desktop_window, 'native', None)
-            return jsonify(ok=True, secondary=bool(secondary_screens()),
+            return jsonify(ok=True, secondary=bool(secondary_screens(runtime.desktop_window)),
                            fullscreen=bool(getattr(native, 'is_fullscreen', False)))
         except Exception:
             app.logger.exception('Could not detect displays')

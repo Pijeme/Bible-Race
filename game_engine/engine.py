@@ -38,6 +38,7 @@ class GameEngine:
         self.lock = threading.RLock()
         self.settings = dict(DEFAULTS, **store.settings())
         self.question_catalog = {q['id']: q for q in store.questions()}
+        self.repeat_keys = load_repeat_keys(list(self.question_catalog.values()))
         self.state = store.load() or {'version': 0, 'room': None}
         if self.state['room']:
             for player in self.state['room']['players']:
@@ -200,6 +201,7 @@ class GameEngine:
         if missing:
             raise GameError('Include more categories to add the required difficulties: ' + ', '.join(sorted(missing)))
         repetition = load_repeat_keys(list(self.question_catalog.values()))
+        self.repeat_keys = repetition
         play_order = balanced_question_order(pool, self.store.question_history(), repetition)
         difficulties_by_id = {q['id']: q['difficulty'] for q in pool}
         opening_difficulties = {difficulties_by_id[qid] for qid in play_order[:len(required_difficulties)]}
@@ -294,12 +296,23 @@ class GameEngine:
         if now >= m['deadline']:
             self._finish('time_limit', now)
             return
-        if not m['question_pool']:
+        # Validate again at draw time. A restored queue may have been built
+        # before new fact-equivalence links were added to the question bank.
+        used_ids = set(m['used_questions'])
+        used_keys = set().union(*(self.repeat_keys.get(qid, set()) for qid in used_ids))
+        q = None
+        while m['question_pool']:
+            qid = m['question_pool'].pop()
+            if qid in used_ids or used_keys.intersection(self.repeat_keys.get(qid, ())):
+                continue
+            q = self.question_catalog.get(qid)
+            if q:
+                break
+        if q is None:
             self._finish('question_bank_exhausted', now)
             return
         for p in self.room['players']:
             p.update(frozen=False, shield=False, backward=0)
-        q = self.question_catalog[m['question_pool'].pop()]
         order = list(range(4))
         random.SystemRandom().shuffle(order)
         q = dict(q, options=[q['options'][i] for i in order], correct_index=order.index(q['correct_index']))

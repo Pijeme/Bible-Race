@@ -61,6 +61,6 @@ window.Race = (() => {
     image.onerror = () => reject(new Error(`Could not load ${url.split('/').pop()}. Check the local artwork files.`));
     image.src = url;
   });
-  const audio = Object.freeze({play() {}, stop() {}, enabled: false});
+  const audio = {play: (...args) => window.RaceAudio?.play(...args), stop: () => window.RaceAudio?.stop()};
   return {animals, poses, $, esc, title, asset, icon, portrait, toast, now, sync, clock, countdown, api, emit, fullscreen, bindConnection, preload, audio};
 })();

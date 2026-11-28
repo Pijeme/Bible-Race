@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="review-token" content="{{ token }}">
+  <title>Bible Race Audio Review</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b2036; color: #e9f4fb; font: 15px/1.45 system-ui, sans-serif; }
+    main { max-width: 1260px; margin: auto; padding: 28px; }
+    h1 { margin: 0; color: #ffda79; font-size: 30px; }
+    h2 { margin: 0 0 12px; font-size: 19px; }
+    p { margin: 8px 0; }
+    button, select, input { font: inherit; }
+    button, select { padding: 8px 12px; border-radius: 7px; border: 1px solid #729bab; background: #1b3e57; color: white; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #ffe17e; outline-offset: 2px; }
+    .toolbar, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar { margin: 16px 0; }
+    .panel { border: 1px solid #537e92; border-radius: 12px; padding: 16px; margin: 18px 0; background: #123049; }
+    .muted { color: #b7d1db; }
+    .small { font-size: 12px; }
+    .status { color: #ffdf8b; }
+    #feedback { position: sticky; top: 0; z-index: 4; padding: 8px 0; background: #0b2036; min-height: 36px; }
+    #focus { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 8px; }
+    .focus-sound { padding: 9px; background: #1b3e57; border-radius: 8px; }
+    .focus-sound button { display: block; margin-top: 5px; }
+    .music { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    #music-track { min-width: 210px; }
+    article { border-bottom: 1px solid #385a70; padding: 15px 0; }
+    article:last-child { border: 0; }
+    article h3 { margin: 0 0 5px; font-size: 16px; display: flex; gap: 12px; align-items: center; }
+    .name { flex: 1; }
+    .state { font-size: 12px; font-weight: 500; color: #ffda79; }
+    .approved .state { color: #8ff0b9; }
+    .rejected .state { color: #ffb0aa; }
+    article.approved { border-left: 3px solid #83dfb5; padding-left: 12px; }
+    .details { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; }
+    .path { font-size: 12px; color: #b7d1db; word-break: break-all; }
+    select[data-source] { width: min(450px,100%); margin: 7px 0; }
+    .approval { margin-left: auto; }
+    .approve { border-color: #83dfb5; color: #a7f1c7; }
+    .reject { border-color: #d78682; color: #ffb0aa; }
+    .volume { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+    .volume input { width: 95px; }
+    #search { width: min(320px,100%); background: #e7f8ee; color: #12392d; border-radius: 7px; border: 0; padding: 9px; }
+    #library-results { max-height: 300px; overflow: auto; }
+    .library-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #385a70; }
+    dialog { max-width: 720px; width: calc(100% - 32px); background: #123049; color: white; border: 1px solid #8ec9dc; border-radius: 12px; }
+    dialog::backdrop { background: #0009; }
+    #library-query { padding: 9px; width: 100%; margin: 10px 0; }
+    @media (max-width: 600px) { main { padding: 14px; } .details { grid-template-columns: 1fr; } .approval { margin-left: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Bible Race Audio Review</h1>
+  <p id="summary" class="muted">Loading the local sound inventory…</p>
+  <div id="feedback" role="status" aria-live="polite"></div>
+  <div class="toolbar">
+    <button id="rescan">Rescan downloaded sounds</button>
+    <button id="stop">Stop all playback</button>
+    <label>Category <select id="category"><option value="">All effects</option></select></label>
+    <input id="search" type="search" placeholder="Find an event or selected sound" aria-label="Search events">
+  </div>
+  <section class="panel">
+    <h2>Your background music</h2>
+    <div class="music">
+      <select id="music-track" aria-label="Background music track"></select>
+      <button id="play-music">Play music</button>
+      <button id="stop-music">Stop music</button>
+      <label class="volume">Music volume <input id="music-volume" type="range" min="0" max="1" value=".25" step=".01"></label>
+    </div>
+    <p id="music-info" class="muted small"></p>
+    <p class="muted small">The three BG tracks form a continuous preview playlist. Menu Music loops separately. Effect previews lower the music temporarily.</p>
+  </section>
+  <details class="panel" open>
+    <summary><b>Music FX from your screenshot</b></summary>
+    <p class="muted small">Compare these original files first. The shortlist uses their catalogue descriptions and measured audio characteristics. Listening approval is still pending.</p>
+    <div id="focus"></div>
+  </details>
+  <section class="panel">
+    <h2>Combined effect previews</h2>
+    <div class="actions" id="sequences">
+      <button data-sequence="freeze">Freeze</button><button data-sequence="backward">Backward</button>
+      <button data-sequence="shield">Shield</button><button data-sequence="correct">Correct answer</button>
+      <button data-sequence="wrong">Wrong answer</button><button data-sequence="victory">Victory</button>
+    </div>
+  </section>
+  <p class="muted small">Selections and approvals are saved locally. Mixcraft originals are read directly. Processed MP3 comparisons are created in the local review cache.</p>
+  <p id="license" class="muted small"></p>
+  <section id="events" class="panel" aria-label="Gameplay sound selections"></section>
+  <dialog id="library-dialog">
+    <h2>Choose a replacement</h2>
+    <p id="replacement-event"></p>
+    <input id="library-query" type="search" placeholder="Search filenames and metadata" aria-label="Search the sound library">
+    <label><input id="available-only" type="checkbox" checked> Downloaded sounds only</label>
+    <div id="library-results"></div>
+    <button id="close-library">Close</button>
+  </dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token=document.querySelector('meta[name="review-token"]').content;
+let manifest, replacing=null, playback=0;
+let effect=new Audio();
+const music=new Audio();
+let musicFade=null, finishEffect=null;
+const sequences={
+  freeze:['freeze_launch','freeze_impact','freeze_forming','frozen_shivering','freeze_release'],
+  backward:['backward_launch','backward_impact','backward_slide'],
+  shield:['shield_activate','shield_block','shield_expire'],
+  correct:['comic_panel_appear','correct_celebration','comic_answer_reveal','celebration_jump'],
+  wrong:['comic_panel_appear','wrong_celebration','character_sad'],
+  victory:['final_level','finish_line','victory','crowd_cheering','trophy_appear'],
+};
+const feedback=text=>$('feedback').textContent=text;
+async function api(path,body){
+  const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':token},body:JSON.stringify(body)});
+  if(!response.ok){let detail='The local review request failed.';try{detail=(await response.json()).error||detail;}catch{}throw new Error(detail);}
+  return response.json();
+}
+const metric=sound=>{
+  const m=sound?.analysis||{};
+  if(!sound?.available)return 'Download pending';
+  if(m.error)return m.error;
+  return [m.duration!=null?m.duration.toFixed(2)+' seconds':'Duration not yet measured',m.mean_db!=null?m.mean_db.toFixed(1)+' dB mean':'',m.peak_db!=null?m.peak_db.toFixed(1)+' dB peak':''].filter(Boolean).join(' · ');
+};
+function fadeMusic(target){
+  cancelAnimationFrame(musicFade);
+  const start=performance.now(), initial=music.volume;
+  function frame(now){const t=Math.min(1,(now-start)/200);music.volume=initial+(target-initial)*t;if(t<1)musicFade=requestAnimationFrame(frame);}
+  musicFade=requestAnimationFrame(frame);
+}
+function stop(){
+  playback++;effect.pause();effect.onended=null;effect.onerror=null;
+  if(finishEffect){finishEffect();finishEffect=null;}
+  fadeMusic(Number($('music-volume').value));
+}
+async function playSound(sid,event=null,processed=false,chain=false){
+  if(!chain)stop();
+  const sound=manifest.sounds[sid];
+  if(!sound?.available)throw new Error('This sound has not downloaded yet.');
+  const url='/audio/'+sid+(processed?'?preview=1&event='+encodeURIComponent(event?.event||''):'');
+  const audio=new Audio(url);effect=audio;audio.volume=event?.volume??.55;
+  fadeMusic(Number($('music-volume').value)*.35);
+  feedback((processed?'Processed preview · ':'Original · ')+sound.name);
+  const completed=new Promise((resolve,reject)=>{
+    finishEffect=resolve;
+    audio.onended=()=>{finishEffect=null;fadeMusic(Number($('music-volume').value));resolve();};
+    audio.onerror=()=>{finishEffect=null;fadeMusic(Number($('music-volume').value));reject(new Error('The audio could not play. Its download may still be incomplete.'));};
+  });
+  try{await Promise.all([audio.play(),completed]);}
+  catch(error){
+    audio.onended=null;audio.onerror=null;
+    if(effect!==audio)return;
+    if(finishEffect){finishEffect();finishEffect=null;}
+    fadeMusic(Number($('music-volume').value));throw error;
+  }
+}
+function render(){
+  const summary=manifest.summary;
+  $('summary').textContent=summary.sound_effect_records+' catalogue entries · '+summary.available_sound_effects+' unique effects downloaded · '+summary.events_with_downloaded_candidate+'/'+summary.planned_effects+' events shortlisted · '+summary.scanned_at;
+  $('license').textContent=summary.license_note;
+  const savedCategory=$('category').value;
+  $('category').innerHTML='<option value="">All effects</option>'+[...new Set(manifest.events.map(e=>e.category))].map(c=>'<option>'+esc(c)+'</option>').join('');
+  $('category').value=savedCategory;
+  const track=$('music-track').value;
+  $('music-track').innerHTML=manifest.music.map(sid=>'<option value="'+sid+'">'+esc(manifest.sounds[sid].name)+'</option>').join('');
+  if(manifest.music.includes(track))$('music-track').value=track;
+  else{const menu=manifest.music.find(sid=>manifest.sounds[sid].name.toLowerCase().startsWith('menu'));if(menu)$('music-track').value=menu;}
+  musicInfo();
+  $('focus').innerHTML=manifest.focus.map(sid=>'<div class="focus-sound"><b>'+esc(manifest.sounds[sid].name)+'</b><div class="small muted">'+esc(metric(manifest.sounds[sid]))+'</div><button data-listen="'+sid+'">Play original</button></div>').join('');
+  renderEvents();
+}
+function renderEvents(){
+  const query=$('search').value.toLowerCase(), category=$('category').value;
+  const events=manifest.events.filter(e=>(!category||e.category===category)&&(!query||(e.event+' '+manifest.sounds[e.selected]?.name).toLowerCase().includes(query)));
+  $('events').innerHTML=events.map(e=>{
+    const s=manifest.sounds[e.selected], choices=[...new Set([e.selected,...e.candidates].filter(Boolean))];
+    return '<article class="'+esc(e.status)+'" data-event="'+e.event+'"><h3><span class="name">'+esc(e.event.replaceAll('_',' '))+'</span><span class="state">'+esc(e.status)+'</span></h3>'+
+      '<div class="muted small">'+esc(e.category)+' · '+esc(e.intended_sound)+' · preview up to '+e.preview_seconds+' seconds</div>'+
+      '<select data-source aria-label="Source for '+esc(e.event)+'">'+(choices.length?'':'<option>No matching candidate yet</option>')+choices.map(sid=>'<option value="'+sid+'" '+(sid===e.selected?'selected':'')+'>'+esc(manifest.sounds[sid].name)+(manifest.sounds[sid].available?'':' (download pending)')+'</option>').join('')+'</select>'+
+      '<div class="details"><div class="path">'+esc(s?.path||'No suitable downloaded source found')+'</div><div class="small muted">'+esc(metric(s))+'</div></div>'+
+      (e.note?'<p class="small status">'+esc(e.note)+'</p>':'')+
+      '<div class="small muted">'+esc(s?.provider||'')+' · '+esc(s?.license_status||'')+'</div>'+
+      '<div class="actions"><button data-original '+(!s?.available?'disabled':'')+'>Play original</button><button data-processed '+(!s?.available?'disabled':'')+'>Play processed</button>'+
+      '<label class="volume">Volume <input data-volume type="range" min="0" max="1" step=".01" value="'+e.volume+'"></label>'+
+      '<button data-replace>Replace</button><div class="approval actions"><button class="approve" data-status="approved" '+(!s?.available?'disabled':'')+'>Approve</button><button class="reject" data-status="rejected" '+(!s?.available?'disabled':'')+'>Reject</button></div></div></article>';
+  }).join('')||'<p>No events match this filter.</p>';
+}
+async function save(event,status,selected=event.selected){
+  const result=await api('/api/selection',{event:event.event,selected,status,volume:event.volume});
+  manifest.sounds[selected]=result.sound;
+  event.selected=selected;event.status=status;
+  feedback('Saved · '+event.event.replaceAll('_',' ')+' · '+status);
+  renderEvents();
+}
+function musicInfo(){const s=manifest.sounds[$('music-track').value];$('music-info').textContent=s?metric(s)+' · '+s.path:'No supplied background track found.';}
+async function playMusic(){music.src='/audio/'+$('music-track').value;music.volume=Number($('music-volume').value);music.loop=manifest.sounds[$('music-track').value]?.name.toLowerCase().startsWith('menu');await music.play();}
+music.onended=async()=>{
+  const tracks=manifest.music.filter(sid=>!manifest.sounds[sid].name.toLowerCase().startsWith('menu'));
+  if(!tracks.length)return;
+  $('music-track').value=tracks[(tracks.indexOf($('music-track').value)+1)%tracks.length];
+  musicInfo();try{await playMusic();}catch(error){feedback(error.message);}
+};
+$('play-music').onclick=()=>playMusic().catch(error=>feedback(error.message));
+$('stop-music').onclick=()=>music.pause();
+$('music-track').onchange=()=>{musicInfo();if(!music.paused)playMusic().catch(error=>feedback(error.message));};
+$('music-volume').oninput=()=>fadeMusic(Number($('music-volume').value));
+$('stop').onclick=()=>{stop();music.pause();feedback('Playback stopped.');};
+$('rescan').onclick=async()=>{
+  $('rescan').disabled=true;feedback('Measuring new downloads. Your saved decisions will be retained.');
+  try{manifest=await api('/api/scan',{});render();feedback('Inventory refreshed.');}catch(error){feedback(error.message);}
+  finally{$('rescan').disabled=false;}
+};
+$('search').oninput=renderEvents;$('category').onchange=renderEvents;
+function searchLibrary(){
+  const query=$('library-query').value.toLowerCase();
+  const sounds=Object.values(manifest.sounds).filter(s=>s.source_library==='Sound Effects.mldb9'&&(!$('available-only').checked||s.available)&&(!query||(s.name+' '+s.keywords).toLowerCase().includes(query))).slice(0,80);
+  $('library-results').innerHTML=sounds.map(s=>'<div class="library-row"><div>'+esc(s.name)+'<div class="small muted">'+esc(s.category)+(s.available?'':' · Download pending')+'</div></div><div class="actions"><button data-listen="'+s.id+'" '+(!s.available?'disabled':'')+'>Play</button><button data-use="'+s.id+'" '+(!s.available?'disabled':'')+'>Use</button></div></div>').join('');
+}
+$('library-query').oninput=searchLibrary;$('available-only').onchange=searchLibrary;
+$('close-library').onclick=()=>$('library-dialog').close();
+document.addEventListener('change',async event=>{
+  const article=event.target.closest('[data-event]');
+  if(!article)return;
+  const entry=manifest.events.find(e=>e.event===article.dataset.event);
+  try{
+    if(event.target.matches('[data-source]'))await save(entry,'candidate',event.target.value);
+    if(event.target.matches('[data-volume]')){entry.volume=Number(event.target.value);await save(entry,entry.status);}
+  }catch(error){feedback(error.message);}
+});
+document.addEventListener('click',async event=>{
+  const button=event.target.closest('button');if(!button||button.disabled)return;
+  const article=button.closest('[data-event]'),entry=article?manifest.events.find(e=>e.event===article.dataset.event):null;
+  try{
+    if(button.dataset.listen)await playSound(button.dataset.listen);
+    else if(button.hasAttribute('data-original'))await playSound(entry.selected,entry);
+    else if(button.hasAttribute('data-processed'))await playSound(entry.selected,entry,true);
+    else if(button.dataset.status)await save(entry,button.dataset.status);
+    else if(button.hasAttribute('data-replace')){replacing=entry;$('replacement-event').textContent=entry.event.replaceAll('_',' ');searchLibrary();$('library-dialog').showModal();}
+    else if(button.dataset.use&&replacing){await save(replacing,'candidate',button.dataset.use);$('library-dialog').close();}
+    else if(button.dataset.sequence){
+      stop();const run=playback;
+      for(const name of sequences[button.dataset.sequence]){
+        if(run!==playback)break;
+        const item=manifest.events.find(e=>e.event===name);
+        if(item?.selected)await playSound(item.selected,item,true,true);
+      }
+    }
+  }catch(error){feedback(error.message);}
+});
+api('/api/manifest').then(value=>{manifest=value;render();}).catch(error=>feedback(error.message));
+</script>
+</body>
+</html>
