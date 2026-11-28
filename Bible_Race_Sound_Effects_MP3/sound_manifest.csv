@@ -1,0 +1,85 @@
+category,event,mp3,wav,duration_seconds,description
+Menu,splash_intro,splash_intro.mp3,splash_intro.wav,4,Adventure opening flourish
+Menu,loading_complete,loading_complete.mp3,loading_complete.wav,1,Completion chime
+Menu,button_hover,button_hover.mp3,button_hover.wav,0.1,Soft tick
+Menu,button_click,button_click.mp3,button_click.wav,0.2,Cartoon pop
+Menu,menu_open,menu_open.mp3,menu_open.wav,0.5,Rising swoosh
+Menu,menu_close,menu_close.mp3,menu_close.wav,0.5,Descending swoosh
+Menu,screen_transition,screen_transition.mp3,screen_transition.wav,0.8,Adventure transition
+Lobby,player_joined,player_joined.mp3,player_joined.wav,1,Welcome chime
+Lobby,player_left,player_left.mp3,player_left.wav,0.5,Departure notification
+Lobby,character_selected,character_selected.mp3,character_selected.wav,0.8,Selection sparkle
+Lobby,player_ready,player_ready.mp3,player_ready.wav,0.5,Ready confirmation
+Lobby,all_players_ready,all_players_ready.mp3,all_players_ready.wav,2,Group-ready flourish
+Lobby,chat_message,chat_message.mp3,chat_message.wav,0.3,Message pop
+Lobby,game_start,game_start.mp3,game_start.wav,3,Start fanfare
+Lobby,start_countdown,start_countdown.mp3,start_countdown.wav,3,Three spaced countdown tones
+Lobby,race_go,race_go.mp3,race_go.wav,1,Starting signal
+Questions,question_appear,question_appear.mp3,question_appear.wav,0.8,Question reveal
+Questions,answer_selected,answer_selected.mp3,answer_selected.wav,0.3,Answer selection feedback
+Questions,correct_answer,correct_answer.mp3,correct_answer.wav,1.5,Correct-answer chime
+Questions,wrong_answer,wrong_answer.mp3,wrong_answer.wav,1,Descending wrong-answer tone
+Questions,answer_reveal,answer_reveal.mp3,answer_reveal.wav,1,Answer reveal sparkle
+Questions,timer_tick,timer_tick.mp3,timer_tick.wav,0.2,Clock tick
+Questions,timer_urgent,timer_urgent.mp3,timer_urgent.wav,5,Urgent five-second ticking
+Questions,time_up,time_up.mp3,time_up.wav,1,Short buzzer
+Movement,character_turn,character_turn.mp3,character_turn.wav,0.3,Quick turn swish
+Movement,move_forward,move_forward.mp3,move_forward.wav,1,Cartoon gallop
+Movement,move_backward,move_backward.mp3,move_backward.wav,1,Backward slide
+Movement,character_land,character_land.mp3,character_land.wav,0.4,Landing thump
+Movement,celebration_jump,celebration_jump.mp3,celebration_jump.wav,0.6,Springy bounce
+Movement,character_sad,character_sad.mp3,character_sad.wav,1,Disappointed reaction
+Movement,character_surprised,character_surprised.mp3,character_surprised.wav,0.5,Startled squeak
+Powerups,freeze_launch,freeze_launch.mp3,freeze_launch.wav,0.8,Icy projectile launch
+Powerups,freeze_impact,freeze_impact.mp3,freeze_impact.wav,1,Ice blast and crystalline impact
+Powerups,freeze_forming,freeze_forming.mp3,freeze_forming.wav,1.5,Ice crystallizing
+Powerups,frozen_shivering,frozen_shivering.mp3,frozen_shivering.wav,2,Teeth chattering
+Powerups,freeze_release,freeze_release.mp3,freeze_release.wav,1,Ice shattering
+Powerups,backward_launch,backward_launch.mp3,backward_launch.wav,0.8,Reverse energy projectile
+Powerups,backward_impact,backward_impact.mp3,backward_impact.wav,0.6,Cartoon knockback
+Powerups,backward_slide,backward_slide.mp3,backward_slide.wav,1,Sliding whistle
+Powerups,shield_activate,shield_activate.mp3,shield_activate.wav,1.5,Protective energy
+Powerups,shield_block,shield_block.mp3,shield_block.wav,0.8,Metallic deflection
+Powerups,shield_expire,shield_expire.mp3,shield_expire.wav,0.8,Dissipating energy
+Powerups,powerup_window_open,powerup_window_open.mp3,powerup_window_open.wav,0.8,Power-up window signal
+Powerups,powerup_selected,powerup_selected.mp3,powerup_selected.wav,0.5,Power-up confirmation
+Powerups,powerup_countdown,powerup_countdown.mp3,powerup_countdown.wav,5,Five-second countdown
+Powerups,powerup_window_closed,powerup_window_closed.mp3,powerup_window_closed.wav,0.5,Power-up lock
+Environments,enter_pastures,enter_pastures.mp3,enter_pastures.wav,2,Pastoral chimes and synthetic bird calls
+Environments,enter_wilderness,enter_wilderness.mp3,enter_wilderness.wav,2,Desert wind and percussion
+Environments,enter_mountains,enter_mountains.mp3,enter_mountains.wav,2,Heroic mountain motif
+Environments,enter_destination,enter_destination.mp3,enter_destination.wav,2,Destination bells
+Environments,zone_open,zone_open.mp3,zone_open.wav,1,Environment opening
+Environments,zone_close,zone_close.mp3,zone_close.wav,0.8,Environment closing
+Animals,donkey_greeting,donkey_greeting.mp3,donkey_greeting.wav,1.05,Synthesized cartoon donkey greeting reaction
+Animals,donkey_happy,donkey_happy.mp3,donkey_happy.wav,1.35,Synthesized cartoon donkey happy reaction
+Animals,donkey_sad,donkey_sad.mp3,donkey_sad.wav,1.2,Synthesized cartoon donkey sad reaction
+Animals,eagle_greeting,eagle_greeting.mp3,eagle_greeting.wav,1.05,Synthesized cartoon eagle greeting reaction
+Animals,eagle_happy,eagle_happy.mp3,eagle_happy.wav,1.35,Synthesized cartoon eagle happy reaction
+Animals,eagle_sad,eagle_sad.mp3,eagle_sad.wav,1.2,Synthesized cartoon eagle sad reaction
+Animals,dove_greeting,dove_greeting.mp3,dove_greeting.wav,1.05,Synthesized cartoon dove greeting reaction
+Animals,dove_happy,dove_happy.mp3,dove_happy.wav,1.35,Synthesized cartoon dove happy reaction
+Animals,dove_sad,dove_sad.mp3,dove_sad.wav,1.2,Synthesized cartoon dove sad reaction
+Animals,lion_greeting,lion_greeting.mp3,lion_greeting.wav,1.05,Synthesized cartoon lion greeting reaction
+Animals,lion_happy,lion_happy.mp3,lion_happy.wav,1.35,Synthesized cartoon lion happy reaction
+Animals,lion_sad,lion_sad.mp3,lion_sad.wav,1.2,Synthesized cartoon lion sad reaction
+Animals,lamb_greeting,lamb_greeting.mp3,lamb_greeting.wav,1.05,Synthesized cartoon lamb greeting reaction
+Animals,lamb_happy,lamb_happy.mp3,lamb_happy.wav,1.35,Synthesized cartoon lamb happy reaction
+Animals,lamb_sad,lamb_sad.mp3,lamb_sad.wav,1.2,Synthesized cartoon lamb sad reaction
+Animals,camel_greeting,camel_greeting.mp3,camel_greeting.wav,1.05,Synthesized cartoon camel greeting reaction
+Animals,camel_happy,camel_happy.mp3,camel_happy.wav,1.35,Synthesized cartoon camel happy reaction
+Animals,camel_sad,camel_sad.mp3,camel_sad.wav,1.2,Synthesized cartoon camel sad reaction
+Animals,deer_greeting,deer_greeting.mp3,deer_greeting.wav,1.05,Synthesized cartoon deer greeting reaction
+Animals,deer_happy,deer_happy.mp3,deer_happy.wav,1.35,Synthesized cartoon deer happy reaction
+Animals,deer_sad,deer_sad.mp3,deer_sad.wav,1.2,Synthesized cartoon deer sad reaction
+Animals,ant_greeting,ant_greeting.mp3,ant_greeting.wav,1.05,Synthesized cartoon ant greeting reaction
+Animals,ant_happy,ant_happy.mp3,ant_happy.wav,1.35,Synthesized cartoon ant happy reaction
+Animals,ant_sad,ant_sad.mp3,ant_sad.wav,1.2,Synthesized cartoon ant sad reaction
+Results,final_level,final_level.mp3,final_level.wav,2,Approaching finish
+Results,finish_line,finish_line.mp3,finish_line.wav,2,Finish line burst
+Results,victory,victory.mp3,victory.wav,5,Original victory fanfare
+Results,defeat,defeat.mp3,defeat.wav,3,Gentle losing tune
+Results,crowd_cheering,crowd_cheering.mp3,crowd_cheering.wav,5,Synthetic applause and whistles
+Results,confetti,confetti.mp3,confetti.wav,1,Confetti pop
+Results,ranking_reveal,ranking_reveal.mp3,ranking_reveal.wav,2,Ranking flourish
+Results,trophy_appear,trophy_appear.mp3,trophy_appear.wav,1.5,Trophy chime

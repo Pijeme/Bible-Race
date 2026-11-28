@@ -1,0 +1,54 @@
+Bible Race UI concept — discussion preview only
+Mode: built-in image generation, followed by a targeted image edit.
+The working game was not modified.
+
+Design brief:
+Show two 16:9 laptop display examples stacked on the left and a portrait
+phone controller on the right. Preserve the approved Bible Race artwork
+and navy/gold visual identity. Backgrounds fill each display. Put one
+shared question-and-options panel near the upper center over the artwork.
+Move all-player standings into a slim right-side overlay, each with a
+circular animal portrait, name and Level N. The phone shows all eight
+players in a compact 4-by-2 portrait grid, a countdown, four answer buttons,
+and Freeze/Backward/Shield controls. Omit the question text and Skip button
+from the phone. In the two-environment example keep one shared question
+overlay at the same screen location across two separate race scenes.
+
+Final edit prompt (built-in tool):
+Edit the supplied UI concept board. Preserve the entire upper ONE
+ENVIRONMENT example, the entire phone controller, all outer labels, all
+typography, branding, navy/gold styling, sizing and positions. Change ONLY
+the race imagery and racer positions inside the LOWER 'TWO ENVIRONMENTS'
+laptop mockup, below its shared question overlay. Critical correction:
+that lower example must show TWO distinct complete scene panels side by
+side, with a clear thin vertical dividing line at the midpoint of the
+racing area (not counting the right-hand standings overlay). LEFT panel
+shows the supplied Green Pastures scene with its OWN complete road
+running from bottom foreground to top horizon. RIGHT panel shows the
+supplied Wilderness scene with its OWN SEPARATE complete road running
+from bottom foreground to top horizon. Do not blend the landscapes
+together into one road. These are two simultaneous race environments,
+not two biomes along one continuous road. Preserve both scene proportions;
+crop decorative margins if necessary; keep the playable roads visible.
+Both scenes fill the lower game screen beneath its overlays, with no
+black gutters. Keep the existing SINGLE shared question card at exactly
+the same top-center screen location, visibly spanning both panels. Do not
+duplicate the question. Keep the existing ONE shared player-status
+sidebar at the far right. In the left Green Pastures road show a small
+donkey labeled 'Noah' 'Level 2' and an ant labeled 'Joy' 'Level 3'. In the
+right Wilderness road show the eagle labeled 'Pijeme' 'Level 8' and the
+dove labeled 'Daisy' 'Level 7', with correct perspective size. The existing
+lower-sidebar levels and phone levels already correspond to this
+two-scene state; preserve those. Keep the rest of the board unchanged.
+This is a careful layout correction to the lower background example only.
+
+References:
+Current annotated game screenshot supplied in this conversation.
+Images/Bible_Race_Backgrounds_WebP/zone_01_pastures.webp
+Images/Bible_Race_Backgrounds_WebP/zone_02_wilderness.webp
+Images/Bible Race_ HomeScreen.png
+
+Implementation note:
+This is a generated layout study, not a pixel-accurate gameplay screenshot.
+Actual road placement, level ordering, consistent player state and asset
+fidelity must remain authoritative when the design is implemented.

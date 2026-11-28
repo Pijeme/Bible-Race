@@ -1,0 +1,674 @@
+[
+  {
+    "category": "Menu",
+    "event": "splash_intro",
+    "mp3": "splash_intro.mp3",
+    "wav": "splash_intro.wav",
+    "duration_seconds": 4,
+    "description": "Adventure opening flourish"
+  },
+  {
+    "category": "Menu",
+    "event": "loading_complete",
+    "mp3": "loading_complete.mp3",
+    "wav": "loading_complete.wav",
+    "duration_seconds": 1,
+    "description": "Completion chime"
+  },
+  {
+    "category": "Menu",
+    "event": "button_hover",
+    "mp3": "button_hover.mp3",
+    "wav": "button_hover.wav",
+    "duration_seconds": 0.1,
+    "description": "Soft tick"
+  },
+  {
+    "category": "Menu",
+    "event": "button_click",
+    "mp3": "button_click.mp3",
+    "wav": "button_click.wav",
+    "duration_seconds": 0.2,
+    "description": "Cartoon pop"
+  },
+  {
+    "category": "Menu",
+    "event": "menu_open",
+    "mp3": "menu_open.mp3",
+    "wav": "menu_open.wav",
+    "duration_seconds": 0.5,
+    "description": "Rising swoosh"
+  },
+  {
+    "category": "Menu",
+    "event": "menu_close",
+    "mp3": "menu_close.mp3",
+    "wav": "menu_close.wav",
+    "duration_seconds": 0.5,
+    "description": "Descending swoosh"
+  },
+  {
+    "category": "Menu",
+    "event": "screen_transition",
+    "mp3": "screen_transition.mp3",
+    "wav": "screen_transition.wav",
+    "duration_seconds": 0.8,
+    "description": "Adventure transition"
+  },
+  {
+    "category": "Lobby",
+    "event": "player_joined",
+    "mp3": "player_joined.mp3",
+    "wav": "player_joined.wav",
+    "duration_seconds": 1,
+    "description": "Welcome chime"
+  },
+  {
+    "category": "Lobby",
+    "event": "player_left",
+    "mp3": "player_left.mp3",
+    "wav": "player_left.wav",
+    "duration_seconds": 0.5,
+    "description": "Departure notification"
+  },
+  {
+    "category": "Lobby",
+    "event": "character_selected",
+    "mp3": "character_selected.mp3",
+    "wav": "character_selected.wav",
+    "duration_seconds": 0.8,
+    "description": "Selection sparkle"
+  },
+  {
+    "category": "Lobby",
+    "event": "player_ready",
+    "mp3": "player_ready.mp3",
+    "wav": "player_ready.wav",
+    "duration_seconds": 0.5,
+    "description": "Ready confirmation"
+  },
+  {
+    "category": "Lobby",
+    "event": "all_players_ready",
+    "mp3": "all_players_ready.mp3",
+    "wav": "all_players_ready.wav",
+    "duration_seconds": 2,
+    "description": "Group-ready flourish"
+  },
+  {
+    "category": "Lobby",
+    "event": "chat_message",
+    "mp3": "chat_message.mp3",
+    "wav": "chat_message.wav",
+    "duration_seconds": 0.3,
+    "description": "Message pop"
+  },
+  {
+    "category": "Lobby",
+    "event": "game_start",
+    "mp3": "game_start.mp3",
+    "wav": "game_start.wav",
+    "duration_seconds": 3,
+    "description": "Start fanfare"
+  },
+  {
+    "category": "Lobby",
+    "event": "start_countdown",
+    "mp3": "start_countdown.mp3",
+    "wav": "start_countdown.wav",
+    "duration_seconds": 3,
+    "description": "Three spaced countdown tones"
+  },
+  {
+    "category": "Lobby",
+    "event": "race_go",
+    "mp3": "race_go.mp3",
+    "wav": "race_go.wav",
+    "duration_seconds": 1,
+    "description": "Starting signal"
+  },
+  {
+    "category": "Questions",
+    "event": "question_appear",
+    "mp3": "question_appear.mp3",
+    "wav": "question_appear.wav",
+    "duration_seconds": 0.8,
+    "description": "Question reveal"
+  },
+  {
+    "category": "Questions",
+    "event": "answer_selected",
+    "mp3": "answer_selected.mp3",
+    "wav": "answer_selected.wav",
+    "duration_seconds": 0.3,
+    "description": "Answer selection feedback"
+  },
+  {
+    "category": "Questions",
+    "event": "correct_answer",
+    "mp3": "correct_answer.mp3",
+    "wav": "correct_answer.wav",
+    "duration_seconds": 1.5,
+    "description": "Correct-answer chime"
+  },
+  {
+    "category": "Questions",
+    "event": "wrong_answer",
+    "mp3": "wrong_answer.mp3",
+    "wav": "wrong_answer.wav",
+    "duration_seconds": 1,
+    "description": "Descending wrong-answer tone"
+  },
+  {
+    "category": "Questions",
+    "event": "answer_reveal",
+    "mp3": "answer_reveal.mp3",
+    "wav": "answer_reveal.wav",
+    "duration_seconds": 1,
+    "description": "Answer reveal sparkle"
+  },
+  {
+    "category": "Questions",
+    "event": "timer_tick",
+    "mp3": "timer_tick.mp3",
+    "wav": "timer_tick.wav",
+    "duration_seconds": 0.2,
+    "description": "Clock tick"
+  },
+  {
+    "category": "Questions",
+    "event": "timer_urgent",
+    "mp3": "timer_urgent.mp3",
+    "wav": "timer_urgent.wav",
+    "duration_seconds": 5,
+    "description": "Urgent five-second ticking"
+  },
+  {
+    "category": "Questions",
+    "event": "time_up",
+    "mp3": "time_up.mp3",
+    "wav": "time_up.wav",
+    "duration_seconds": 1,
+    "description": "Short buzzer"
+  },
+  {
+    "category": "Movement",
+    "event": "character_turn",
+    "mp3": "character_turn.mp3",
+    "wav": "character_turn.wav",
+    "duration_seconds": 0.3,
+    "description": "Quick turn swish"
+  },
+  {
+    "category": "Movement",
+    "event": "move_forward",
+    "mp3": "move_forward.mp3",
+    "wav": "move_forward.wav",
+    "duration_seconds": 1,
+    "description": "Cartoon gallop"
+  },
+  {
+    "category": "Movement",
+    "event": "move_backward",
+    "mp3": "move_backward.mp3",
+    "wav": "move_backward.wav",
+    "duration_seconds": 1,
+    "description": "Backward slide"
+  },
+  {
+    "category": "Movement",
+    "event": "character_land",
+    "mp3": "character_land.mp3",
+    "wav": "character_land.wav",
+    "duration_seconds": 0.4,
+    "description": "Landing thump"
+  },
+  {
+    "category": "Movement",
+    "event": "celebration_jump",
+    "mp3": "celebration_jump.mp3",
+    "wav": "celebration_jump.wav",
+    "duration_seconds": 0.6,
+    "description": "Springy bounce"
+  },
+  {
+    "category": "Movement",
+    "event": "character_sad",
+    "mp3": "character_sad.mp3",
+    "wav": "character_sad.wav",
+    "duration_seconds": 1,
+    "description": "Disappointed reaction"
+  },
+  {
+    "category": "Movement",
+    "event": "character_surprised",
+    "mp3": "character_surprised.mp3",
+    "wav": "character_surprised.wav",
+    "duration_seconds": 0.5,
+    "description": "Startled squeak"
+  },
+  {
+    "category": "Powerups",
+    "event": "freeze_launch",
+    "mp3": "freeze_launch.mp3",
+    "wav": "freeze_launch.wav",
+    "duration_seconds": 0.8,
+    "description": "Icy projectile launch"
+  },
+  {
+    "category": "Powerups",
+    "event": "freeze_impact",
+    "mp3": "freeze_impact.mp3",
+    "wav": "freeze_impact.wav",
+    "duration_seconds": 1,
+    "description": "Ice blast and crystalline impact"
+  },
+  {
+    "category": "Powerups",
+    "event": "freeze_forming",
+    "mp3": "freeze_forming.mp3",
+    "wav": "freeze_forming.wav",
+    "duration_seconds": 1.5,
+    "description": "Ice crystallizing"
+  },
+  {
+    "category": "Powerups",
+    "event": "frozen_shivering",
+    "mp3": "frozen_shivering.mp3",
+    "wav": "frozen_shivering.wav",
+    "duration_seconds": 2,
+    "description": "Teeth chattering"
+  },
+  {
+    "category": "Powerups",
+    "event": "freeze_release",
+    "mp3": "freeze_release.mp3",
+    "wav": "freeze_release.wav",
+    "duration_seconds": 1,
+    "description": "Ice shattering"
+  },
+  {
+    "category": "Powerups",
+    "event": "backward_launch",
+    "mp3": "backward_launch.mp3",
+    "wav": "backward_launch.wav",
+    "duration_seconds": 0.8,
+    "description": "Reverse energy projectile"
+  },
+  {
+    "category": "Powerups",
+    "event": "backward_impact",
+    "mp3": "backward_impact.mp3",
+    "wav": "backward_impact.wav",
+    "duration_seconds": 0.6,
+    "description": "Cartoon knockback"
+  },
+  {
+    "category": "Powerups",
+    "event": "backward_slide",
+    "mp3": "backward_slide.mp3",
+    "wav": "backward_slide.wav",
+    "duration_seconds": 1,
+    "description": "Sliding whistle"
+  },
+  {
+    "category": "Powerups",
+    "event": "shield_activate",
+    "mp3": "shield_activate.mp3",
+    "wav": "shield_activate.wav",
+    "duration_seconds": 1.5,
+    "description": "Protective energy"
+  },
+  {
+    "category": "Powerups",
+    "event": "shield_block",
+    "mp3": "shield_block.mp3",
+    "wav": "shield_block.wav",
+    "duration_seconds": 0.8,
+    "description": "Metallic deflection"
+  },
+  {
+    "category": "Powerups",
+    "event": "shield_expire",
+    "mp3": "shield_expire.mp3",
+    "wav": "shield_expire.wav",
+    "duration_seconds": 0.8,
+    "description": "Dissipating energy"
+  },
+  {
+    "category": "Powerups",
+    "event": "powerup_window_open",
+    "mp3": "powerup_window_open.mp3",
+    "wav": "powerup_window_open.wav",
+    "duration_seconds": 0.8,
+    "description": "Power-up window signal"
+  },
+  {
+    "category": "Powerups",
+    "event": "powerup_selected",
+    "mp3": "powerup_selected.mp3",
+    "wav": "powerup_selected.wav",
+    "duration_seconds": 0.5,
+    "description": "Power-up confirmation"
+  },
+  {
+    "category": "Powerups",
+    "event": "powerup_countdown",
+    "mp3": "powerup_countdown.mp3",
+    "wav": "powerup_countdown.wav",
+    "duration_seconds": 5,
+    "description": "Five-second countdown"
+  },
+  {
+    "category": "Powerups",
+    "event": "powerup_window_closed",
+    "mp3": "powerup_window_closed.mp3",
+    "wav": "powerup_window_closed.wav",
+    "duration_seconds": 0.5,
+    "description": "Power-up lock"
+  },
+  {
+    "category": "Environments",
+    "event": "enter_pastures",
+    "mp3": "enter_pastures.mp3",
+    "wav": "enter_pastures.wav",
+    "duration_seconds": 2,
+    "description": "Pastoral chimes and synthetic bird calls"
+  },
+  {
+    "category": "Environments",
+    "event": "enter_wilderness",
+    "mp3": "enter_wilderness.mp3",
+    "wav": "enter_wilderness.wav",
+    "duration_seconds": 2,
+    "description": "Desert wind and percussion"
+  },
+  {
+    "category": "Environments",
+    "event": "enter_mountains",
+    "mp3": "enter_mountains.mp3",
+    "wav": "enter_mountains.wav",
+    "duration_seconds": 2,
+    "description": "Heroic mountain motif"
+  },
+  {
+    "category": "Environments",
+    "event": "enter_destination",
+    "mp3": "enter_destination.mp3",
+    "wav": "enter_destination.wav",
+    "duration_seconds": 2,
+    "description": "Destination bells"
+  },
+  {
+    "category": "Environments",
+    "event": "zone_open",
+    "mp3": "zone_open.mp3",
+    "wav": "zone_open.wav",
+    "duration_seconds": 1,
+    "description": "Environment opening"
+  },
+  {
+    "category": "Environments",
+    "event": "zone_close",
+    "mp3": "zone_close.mp3",
+    "wav": "zone_close.wav",
+    "duration_seconds": 0.8,
+    "description": "Environment closing"
+  },
+  {
+    "category": "Animals",
+    "event": "donkey_greeting",
+    "mp3": "donkey_greeting.mp3",
+    "wav": "donkey_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon donkey greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "donkey_happy",
+    "mp3": "donkey_happy.mp3",
+    "wav": "donkey_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon donkey happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "donkey_sad",
+    "mp3": "donkey_sad.mp3",
+    "wav": "donkey_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon donkey sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "eagle_greeting",
+    "mp3": "eagle_greeting.mp3",
+    "wav": "eagle_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon eagle greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "eagle_happy",
+    "mp3": "eagle_happy.mp3",
+    "wav": "eagle_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon eagle happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "eagle_sad",
+    "mp3": "eagle_sad.mp3",
+    "wav": "eagle_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon eagle sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "dove_greeting",
+    "mp3": "dove_greeting.mp3",
+    "wav": "dove_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon dove greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "dove_happy",
+    "mp3": "dove_happy.mp3",
+    "wav": "dove_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon dove happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "dove_sad",
+    "mp3": "dove_sad.mp3",
+    "wav": "dove_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon dove sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lion_greeting",
+    "mp3": "lion_greeting.mp3",
+    "wav": "lion_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon lion greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lion_happy",
+    "mp3": "lion_happy.mp3",
+    "wav": "lion_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon lion happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lion_sad",
+    "mp3": "lion_sad.mp3",
+    "wav": "lion_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon lion sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lamb_greeting",
+    "mp3": "lamb_greeting.mp3",
+    "wav": "lamb_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon lamb greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lamb_happy",
+    "mp3": "lamb_happy.mp3",
+    "wav": "lamb_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon lamb happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "lamb_sad",
+    "mp3": "lamb_sad.mp3",
+    "wav": "lamb_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon lamb sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "camel_greeting",
+    "mp3": "camel_greeting.mp3",
+    "wav": "camel_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon camel greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "camel_happy",
+    "mp3": "camel_happy.mp3",
+    "wav": "camel_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon camel happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "camel_sad",
+    "mp3": "camel_sad.mp3",
+    "wav": "camel_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon camel sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "deer_greeting",
+    "mp3": "deer_greeting.mp3",
+    "wav": "deer_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon deer greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "deer_happy",
+    "mp3": "deer_happy.mp3",
+    "wav": "deer_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon deer happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "deer_sad",
+    "mp3": "deer_sad.mp3",
+    "wav": "deer_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon deer sad reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "ant_greeting",
+    "mp3": "ant_greeting.mp3",
+    "wav": "ant_greeting.wav",
+    "duration_seconds": 1.05,
+    "description": "Synthesized cartoon ant greeting reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "ant_happy",
+    "mp3": "ant_happy.mp3",
+    "wav": "ant_happy.wav",
+    "duration_seconds": 1.35,
+    "description": "Synthesized cartoon ant happy reaction"
+  },
+  {
+    "category": "Animals",
+    "event": "ant_sad",
+    "mp3": "ant_sad.mp3",
+    "wav": "ant_sad.wav",
+    "duration_seconds": 1.2,
+    "description": "Synthesized cartoon ant sad reaction"
+  },
+  {
+    "category": "Results",
+    "event": "final_level",
+    "mp3": "final_level.mp3",
+    "wav": "final_level.wav",
+    "duration_seconds": 2,
+    "description": "Approaching finish"
+  },
+  {
+    "category": "Results",
+    "event": "finish_line",
+    "mp3": "finish_line.mp3",
+    "wav": "finish_line.wav",
+    "duration_seconds": 2,
+    "description": "Finish line burst"
+  },
+  {
+    "category": "Results",
+    "event": "victory",
+    "mp3": "victory.mp3",
+    "wav": "victory.wav",
+    "duration_seconds": 5,
+    "description": "Original victory fanfare"
+  },
+  {
+    "category": "Results",
+    "event": "defeat",
+    "mp3": "defeat.mp3",
+    "wav": "defeat.wav",
+    "duration_seconds": 3,
+    "description": "Gentle losing tune"
+  },
+  {
+    "category": "Results",
+    "event": "crowd_cheering",
+    "mp3": "crowd_cheering.mp3",
+    "wav": "crowd_cheering.wav",
+    "duration_seconds": 5,
+    "description": "Synthetic applause and whistles"
+  },
+  {
+    "category": "Results",
+    "event": "confetti",
+    "mp3": "confetti.mp3",
+    "wav": "confetti.wav",
+    "duration_seconds": 1,
+    "description": "Confetti pop"
+  },
+  {
+    "category": "Results",
+    "event": "ranking_reveal",
+    "mp3": "ranking_reveal.mp3",
+    "wav": "ranking_reveal.wav",
+    "duration_seconds": 2,
+    "description": "Ranking flourish"
+  },
+  {
+    "category": "Results",
+    "event": "trophy_appear",
+    "mp3": "trophy_appear.mp3",
+    "wav": "trophy_appear.wav",
+    "duration_seconds": 1.5,
+    "description": "Trophy chime"
+  }
+]

@@ -1,0 +1,2 @@
+BIBLE RACE — 84 original synthesized sound effects
+Copy sfx/ contents to static/assets/audio/sfx/. Event keys are in sound_manifest.json. Mono 44.1 kHz; MP3 128 kbps, WAV 16-bit PCM. No music loops included. Animal sounds and crowd are synthetic approximations, not recordings. Host: group identical events, limit overlap, prioritize power-ups and victory. Play private selection sounds locally only if enabled; never reveal hidden answers or power-up choices. Start at 25–45% volume; require browser user interaction before playing.
