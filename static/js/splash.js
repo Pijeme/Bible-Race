@@ -6,6 +6,7 @@
   const startup = async () => {
     if (running) return;
     running = true;
+    RaceAudio.startSplashMusic();
     $('loading-retry').hidden = true;
     $('splash').classList.remove('failed');
     $('loading-detail').textContent = 'Starting your adventure';

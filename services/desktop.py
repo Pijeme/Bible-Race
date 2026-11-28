@@ -5,12 +5,23 @@ the same local operator session and CSRF checks as the rest of the host app.
 """
 import ctypes
 import json
+import os
+import re
 import threading
 import time
 from types import SimpleNamespace
 from urllib.request import urlopen
 
 from config import DATA
+
+
+def configure_audio_autoplay():
+    """Enable immediate audio in this app's WebView2 process only."""
+    key = 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'
+    arguments = os.environ.get(key, '')
+    # Preserve unrelated embedding options, replacing an older autoplay policy.
+    remaining = re.sub(r'(?<!\S)--autoplay-policy=\S+\s*', '', arguments).strip()
+    os.environ[key] = (remaining + ' --autoplay-policy=no-user-gesture-required').strip()
 
 
 def secondary_screens(window=None):
@@ -109,6 +120,7 @@ def focus_existing_window(pid):
 
 
 def run_desktop(app, socketio, port, *, hidden=False, debug_port=None, profile_path=None):
+    configure_audio_autoplay()
     import webview
 
     app.config['DESKTOP_MODE'] = True

@@ -12,6 +12,7 @@ window.RaceAudio = (() => {
   }
   let manifest = null, context = null, musicGain = null, musicSource = null;
   let unlocked = false, hasGesture = false, activation = null, audioMessage = '';
+  let autoplayRequested = false, autoplayBlocked = false, musicRequest = null;
   let desired = 'menu', musicMode = null, musicIndex = 0, scene = 'home';
   let snapshot = null, tickKey = '', hovered = null;
   const music = new Audio();
@@ -43,7 +44,7 @@ window.RaceAudio = (() => {
         musicSource.connect(musicGain);
       }
       context.onstatechange = () => {
-        unlocked = hasGesture && context.state === 'running';
+        unlocked = (hasGesture || autoplayRequested) && context.state === 'running';
         updateControls();
       };
     } catch { context = null; musicGain = null; }
@@ -101,6 +102,36 @@ window.RaceAudio = (() => {
     await Promise.allSettled(Object.keys(manifest.effects).filter(name => allowed(manifest.effects[name]))
       .map(name => role === 'host' ? buffer(name) : file(name)));
   }
+  async function startSplashMusic() {
+    if (role !== 'host' || !await ready || settings.muted) return false;
+    autoplayRequested = true;
+    const ctx = ensureContext();
+    // Do not await resume: regular browsers can leave it pending until a tap.
+    // This must never hold the splash progress or initialization retry hostage.
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+    unlocked = Boolean(ctx?.state === 'running');
+    setMusic();
+    return true;
+  }
+  function playMusic() {
+    const url = music.src;
+    if (!music.paused) return Promise.resolve(true);
+    if (musicRequest?.url === url) return musicRequest.promise;
+    const pending = music.play().then(() => {
+      if (music.src !== url) return false;
+      unlocked = !context || context.state === 'running';
+      autoplayBlocked = !unlocked;
+      updateControls(); return unlocked;
+    }).catch(error => {
+      if (music.src !== url || settings.muted || document.hidden || scene === 'exit' || error.name === 'AbortError') return false;
+      autoplayRequested = false; unlocked = false;
+      autoplayBlocked = error.name === 'NotAllowedError';
+      audioMessage = autoplayBlocked ? 'Tap Enable music to start audio.' : 'Music could not play. Check the local music files.';
+      updateControls(); return false;
+    }).finally(() => { if (musicRequest?.promise === pending) musicRequest = null; });
+    musicRequest = {url, promise: pending};
+    return pending;
+  }
   function setMusic() {
     if (role !== 'host' || !manifest) return;
     const mode = desired;
@@ -110,7 +141,7 @@ window.RaceAudio = (() => {
       music.loop = mode === 'menu';
     }
     mix();
-    if (unlocked && !settings.muted && !document.hidden && scene !== 'exit') music.play().catch(() => { unlocked = false; updateControls(); });
+    if ((unlocked || autoplayRequested) && !settings.muted && !document.hidden && scene !== 'exit') playMusic();
     else music.pause();
   }
   music.addEventListener('ended', () => {
@@ -118,7 +149,7 @@ window.RaceAudio = (() => {
     musicIndex = (musicIndex + 1) % 3;
     music.src = manifest.music[`race_${musicIndex + 1}`].url;
     mix();
-    if (!settings.muted && unlocked && !document.hidden) music.play().catch(() => { unlocked = false; updateControls(); });
+    if (!settings.muted && (unlocked || autoplayRequested) && !document.hidden) playMusic();
   });
   music.addEventListener('error', updateControls);
   function unlock() {
@@ -318,6 +349,8 @@ window.RaceAudio = (() => {
       .then(played => { if (played) tickKey = key; });
   }
   function updateControls() {
+    const enableMusic = document.getElementById('splash-enable-music');
+    if (enableMusic) enableMusic.hidden = settings.muted || unlocked || !autoplayBlocked;
     for (const button of document.querySelectorAll('[data-audio-toggle]')) {
       button.textContent = settings.muted ? 'Sound off' : !unlocked ? 'Enable sound' : 'Sound on';
       button.setAttribute('aria-pressed', String(!settings.muted && unlocked));
@@ -343,7 +376,9 @@ window.RaceAudio = (() => {
     mix(); updateControls();
   }
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-audio-toggle]')) {
+    if (event.target.closest('#splash-enable-music')) {
+      unlock();
+    } else if (event.target.closest('[data-audio-toggle]')) {
       settings.muted = unlocked ? !settings.muted : false;
       unlock(); if (settings.muted) { stopEffects(); music.pause(); } else setMusic(); saveSettings();
     } else if (event.target.closest('[data-audio-reset]')) {
@@ -367,7 +402,7 @@ window.RaceAudio = (() => {
   document.addEventListener('click', event => {
     // Every trusted click can resume audio after an OS interruption, but we do
     // not queue obsolete game effects while waiting for the first gesture.
-    if (event.isTrusted && !event.target.closest('[data-audio-toggle],#audio-ticking')) unlock();
+    if (event.isTrusted && !event.target.closest('[data-audio-toggle],#audio-ticking,#splash-enable-music')) unlock();
     const button = event.target.closest('button');
     if (button && !button.disabled && !button.closest('.audio-controls,.audio-preferences') &&
         (role === 'mobile' || !button.matches('[data-answer],[data-powerup],[data-target],[data-character],#ready-button'))) play('button_click');
@@ -379,14 +414,15 @@ window.RaceAudio = (() => {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopEffects(); music.pause(); }
+    else if (role === 'host' && autoplayRequested && !settings.muted) startSplashMusic();
     else if (hasGesture && context && !settings.muted) unlock();
     updateControls();
     mix();
   });
   controls();
-  return Object.freeze({ready, preload, play, stop: stopEffects, update, tick, setScene, unlock,
+  return Object.freeze({ready, preload, startSplashMusic, play, stop: stopEffects, update, tick, setScene, unlock,
     inspect: () => ({role, settings: {...settings}, scene, musicMode, musicIndex,
       musicTime: music.currentTime, musicPaused: music.paused, unlocked,
-      contextState: context?.state || 'not-created', audioMessage,
+      contextState: context?.state || 'not-created', audioMessage, autoplayBlocked, autoplayRequested, gestureReceived: hasGesture,
       active: [...active].map(item => item.name), log: [...log]})});
 })();

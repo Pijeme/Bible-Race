@@ -83,10 +83,22 @@ async def main():
             return page
         host = await make_page()
         key = (ROOT/'data/.operator-key').read_text(encoding='ascii').strip()
+        startup_gate = asyncio.Event()
+        async def hold_startup(route):
+            await startup_gate.wait()
+            await route.continue_()
+        await host.route('**/api/init/database', hold_startup)
         await host.goto(f'{BASE}/operator?key={key}')
-        await host.locator('#splash').wait_for(state='hidden', timeout=45000)
-        assert await host.evaluate('RaceAudio.inspect().settings.music') == .25
+        await host.locator('#splash-enable-music').wait_for(state='visible')
         assert await host.evaluate('RaceAudio.inspect().musicPaused')
+        await host.locator('#splash-enable-music').click()
+        await host.wait_for_function('() => RaceAudio.inspect().musicTime>0 && !RaceAudio.inspect().musicPaused')
+        assert await host.locator('#loading-percent').inner_text() == '0%'
+        startup_gate.set()
+        await host.locator('#splash').wait_for(state='hidden', timeout=45000)
+        await host.unroute('**/api/init/database')
+        assert await host.evaluate('RaceAudio.inspect().settings.music') == .25
+        assert not await host.evaluate('RaceAudio.inspect().musicPaused')
         # Main Settings and the quick panel edit the same saved mixer state.
         await host.get_by_role('button', name='Settings', exact=True).click()
         music_slider = host.locator('.audio-preferences [data-audio-volume=music]')

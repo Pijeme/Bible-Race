@@ -68,6 +68,19 @@ def test_second_display_moves_and_fills_window(monkeypatch):
     assert window.calls == ['fullscreen', 'restore', ('move', -1900, 20), 'fullscreen']
 
 
+def test_desktop_autoplay_preserves_other_webview_options(monkeypatch):
+    import os
+    from services.desktop import configure_audio_autoplay
+    key = 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'
+    monkeypatch.setenv(key, '--example="one  two" --autoplay-policy=document-user-activation-required --remote-debugging-port=9229')
+    configure_audio_autoplay()
+    configure_audio_autoplay()
+    assert os.environ[key].count('--autoplay-policy=') == 1
+    assert '--autoplay-policy=no-user-gesture-required' in os.environ[key]
+    assert '--remote-debugging-port=9229' in os.environ[key]
+    assert '--example="one  two"' in os.environ[key]
+
+
 def test_firewall_repair_requires_local_operator_csrf_and_uses_running_port(server,monkeypatch):
     app,io=server
     calls=[]
