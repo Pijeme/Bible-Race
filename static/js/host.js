@@ -207,7 +207,7 @@
       ['Choose your power-up','You have five seconds while the laptop says Preparing. Tap Freeze or Backward, then tap an opponent’s avatar. Tap Shield to protect yourself. One choice locks in for the round; wait without choosing to save your power-ups.','deer','idle','backward'],
       ['Earn a random refresh','Every five correct answers restores one randomly chosen power-up you have already used. They do not have to be consecutive. Track Next refill: 1/5 correct beside your power-ups. The counter resets after five, and the restored icon shines. If all are available, no extra is added.','camel','happy','shield'],
       ['Play again together','After results, the host can choose Play Again to return everyone to the waiting room. Keep your phone page open, get ready again, and let new players fill any available spaces.','lamb','happy',null],
-      ['Set your sound level','Open Settings for separate background music and effects sliders. Race music starts at 25%. On your phone, open Sound for volume or mute. In the waiting room, tap Play laptop music to check playback; it stops when the race starts. Changes save on each device.','ant','idle',null],
+      ['Set your sound level','Open Settings for separate background music and effects sliders. Race music starts at 25%. On your phone, open Sound for volume, mute or countdown sounds. Changes save on each device. Tap any game button to enable audio.','ant','idle',null],
     ];
     $('tutorial-cards').innerHTML=cards.map(([heading,text,animal,pose,power],i)=>`<article class="panel tutorial-card"><div class="tutorial-art tutorial-demo-${i}">${portrait(animal,pose)}${power==='shield'?'<div class="tutorial-shield"><div class="shield-bubble"></div></div>':''}${power?`<img class="power-icon" src="${Race.icon(power)}" alt="${title(power)}">`:''}</div><h2>${heading}</h2><p>${text}</p></article>`).join('');
     screen('tutorial');
@@ -230,13 +230,13 @@
   async function refreshNetwork(){
     if(networkBusy||!networkMode)return;
     networkBusy=true;$('network-refresh').disabled=true;$('network-continue').disabled=true;networkError();
-    $('network-status').textContent='Checking the laptop’s current connections…';
+    $('network-status').textContent=networkMode==='hotspot'?'Checking the laptop hotspot…':'Checking the laptop’s current connections…';
     try{
       const result=await api(`/api/network?mode=${networkMode}`);
       networkAdapters=result.addresses;networkProfiles=result.profiles||[];
       const candidates=result.addresses.filter(a=>networkMode==='hotspot'?a.hotspot:!a.hotspot);
       const old=$('network-address').value;
-      $('network-address').innerHTML=candidates.length?candidates.map(a=>`<option value="${esc(a.address)}">${esc(a.adapter)} · ${esc(a.address)}</option>`).join(''):'<option value="">No connection detected yet</option>';
+      $('network-address').innerHTML=candidates.length?candidates.map(a=>`<option value="${esc(a.address)}">${networkMode==='hotspot'?'Laptop hotspot':esc(a.adapter)} · ${esc(a.address)}</option>`).join(''):`<option value="">${networkMode==='hotspot'?'No hotspot detected yet':'No connection detected yet'}</option>`;
       if(candidates.some(a=>a.address===old))$('network-address').value=old;
       else if(result.selected)$('network-address').value=result.selected.address;
       $('network-continue').disabled=!candidates.length;
@@ -252,6 +252,10 @@
     $('network-dialog').setAttribute('aria-labelledby','network-detail-title');
     $('network-detail-title').textContent=mode==='wifi'?'Use your current Wi-Fi':'Connect through the laptop hotspot';
     $('network-wifi-help').hidden=mode!=='wifi';$('network-hotspot-help').hidden=mode!=='hotspot';
+    $('network-wifi-tools').hidden=mode!=='wifi';
+    $('network-name').hidden=mode!=='wifi';
+    $('network-address-label').textContent=mode==='hotspot'?'Hotspot connection for the phones':'Connection for the phones';
+    $('network-refresh').textContent=mode==='hotspot'?'Refresh hotspot':'Refresh connections';
     $('network-address').innerHTML='';await refreshNetwork();
   }
   $('network-yes').addEventListener('click',()=>chooseNetwork('wifi'));
@@ -259,7 +263,7 @@
   $('network-refresh').addEventListener('click',refreshNetwork);
   $('network-use-hotspot').addEventListener('click',()=>{if(!networkBusy)chooseNetwork('hotspot');});
   $('repair-network').addEventListener('click',async()=>{
-    if(networkBusy)return;
+    if(networkBusy||networkMode!=='wifi')return;
     networkBusy=true;networkError();
     const controls=['repair-network','network-refresh','network-continue','network-back','network-cancel','network-use-hotspot','network-address'];
     controls.forEach(id=>$(id).disabled=true);
@@ -287,11 +291,11 @@
   }
   function stopNetworkTest(){clearInterval(networkTestTimer);networkTestTimer=null;$('network-test').open=false;}
   async function checkPhoneConnection(){
-    if(networkTestBusy||!$('network-test').open||!$('network-dialog').open||!$('network-address').value)return;
+    if(networkMode!=='wifi'||networkTestBusy||!$('network-test').open||!$('network-dialog').open||!$('network-address').value)return;
     networkTestBusy=true;
     try{
       const result=await api(`/api/network/check?address=${encodeURIComponent($('network-address').value)}`);
-      if(!$('network-test').open||!$('network-dialog').open||result.address!==$('network-address').value)return;
+      if(networkMode!=='wifi'||!$('network-test').open||!$('network-dialog').open||result.address!==$('network-address').value)return;
       if($('network-test-qr').getAttribute('src')!==result.test_qr)$('network-test-qr').src=result.test_qr;
       $('network-test-url').textContent=result.test_url;
       $('network-test-status').textContent=result.phone_reached?'Phone connection confirmed! You can continue to the waiting room.':result.listening?'The game is listening at this laptop address. Scan the test QR code with your phone to confirm the Wi-Fi path.':'The game did not respond on this address. Refresh connections and select the current Wi-Fi address.';
@@ -301,7 +305,7 @@
   }
   $('network-test').addEventListener('toggle',()=>{
     clearInterval(networkTestTimer);networkTestTimer=null;
-    if($('network-test').open){$('network-test-status').textContent='Testing the laptop address…';checkPhoneConnection();networkTestTimer=setInterval(checkPhoneConnection,2500);}
+    if(networkMode==='wifi'&&$('network-test').open){$('network-test-status').textContent='Testing the laptop address…';checkPhoneConnection();networkTestTimer=setInterval(checkPhoneConnection,2500);}
   });
   $('network-address').addEventListener('change',()=>{showNetworkName();checkPhoneConnection();});
   $('open-hotspot-settings').addEventListener('click',async()=>{

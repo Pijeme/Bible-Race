@@ -212,7 +212,6 @@
 .under-freeze .freeze-notice .frozen-hero {
   display: block; margin: 0 auto 4px; width: clamp(76px, 16dvh, 155px); height: auto;
 }
-.controller-identity small { color: #fff; white-space: nowrap; background: #112943; border-radius: 6px; padding: 3px 7px; }
 .phone-player:disabled { opacity: 1; cursor: default; }
 .phone-player.is-offline { opacity: .65; }
 .phone-player[data-target] { outline: 2px dashed #ffd36c; outline-offset: -3px; }
@@ -228,6 +227,8 @@
   opacity: 1; border-color: #ffde78; background: #5a421b; box-shadow: 0 0 10px #ffd65c9c;
 }
 .powerup-refill-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 3px 0; color: #bfdfdc; font-size: .7rem; }
+.phone-no-answer-count { flex-shrink: 0; padding: 3px 6px; border-radius: 6px; background: #112943; color: #dcebf5; white-space: nowrap; }
+.powerup-refill-target { display: inline-flex; justify-content: flex-end; align-items: center; gap: 4px; white-space: nowrap; }
 .powerup-refill-progress strong { color: #ffdf80; font-variant-numeric: tabular-nums; }
 #powerup-inventory .refreshed small { color: #ffebaa; }
 #powerup-inventory .refreshed img {

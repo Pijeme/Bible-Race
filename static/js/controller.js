@@ -123,7 +123,9 @@
   }
   function game(){
     show('controller-game');const me=state.me,m=state.room.match;
-    $('game-player').innerHTML=`<strong>${esc(me.nickname)}</strong><small title="Every third missed answer costs one level">No answers: ${me.unanswered%3}/3</small><span>Level ${me.level}</span>`;
+    $('game-player').innerHTML=`<strong>${esc(me.nickname)}</strong><span>Level ${me.level}</span>`;
+    const unanswered=`No answers: ${me.unanswered%3}/3`;
+    if($('phone-no-answer-count').textContent!==unanswered)$('phone-no-answer-count').textContent=unanswered;
     $('phone-round').textContent=`Round ${m.round_number}`;
     if(m.phase!=='question'){
       const status=m.phase==='powerups'?(me.choice?'Choice locked — waiting for the question':'Choose a power-up or wait'):m.phase==='effects'?'Power-ups are resolving':m.phase==='reveal'?'Answer reveal':m.phase==='gate_walk'?'Watch the finish on the main screen':'Your racer is on the move';

@@ -95,15 +95,17 @@
     <span class="eyebrow">LOCAL MULTIPLAYER</span><h2 id="network-detail-title"></h2>
     <p id="network-wifi-help">Keep the laptop and every phone connected to the same Wi-Fi. Choose this laptop’s Wi-Fi connection below, then continue.</p>
     <div id="network-hotspot-help" hidden>
-      <ol><li><button id="open-hotspot-settings" class="button blue">Open Mobile Hotspot settings</button><p>In Windows Settings, turn <strong>Mobile hotspot</strong> on. Check the Wi-Fi name and password shown there.</p></li><li>Connect each phone to that hotspot Wi-Fi network. Keep it connected even if the phone says “No internet.”</li><li>Return here and press <strong>Refresh connections</strong>.</li></ol>
+      <ol><li><button id="open-hotspot-settings" class="button blue">Open Mobile Hotspot settings</button><p>In Windows Settings, turn <strong>Mobile hotspot</strong> on. Check the hotspot name and password shown there.</p></li><li>Connect each phone to that hotspot. Keep it connected even if the phone says “No internet.”</li><li>Return here and press <strong>Refresh hotspot</strong>.</li></ol>
     </div>
-    <label>Connection for the phones<select id="network-address" aria-label="Connection for the phones"></select></label>
-    <p id="network-name" class="network-name"></p>
+    <label><span id="network-address-label">Connection for the phones</span><select id="network-address" aria-label="Connection for the phones"></select></label>
+    <p id="network-name" class="network-name" hidden></p>
     <p id="network-status" class="network-status" role="status" aria-live="polite"></p>
+    <div id="network-wifi-tools" hidden>
     <div class="network-repair"><button id="repair-network" class="button blue">Repair laptop Wi-Fi access</button><p class="muted">Windows will ask for administrator approval. This allows the game's port for devices on your local network. Afterward, scan the connection test below on your phone.</p><p id="network-repair-status" role="status" aria-live="polite"></p></div>
     <details id="network-test" class="network-test"><summary>Phone won’t connect? Test the connection</summary><p>Scan this test QR code on the phone. The test tells the laptop when your phone reaches it; no phone IP details are needed.</p><img id="network-test-qr" class="qr" alt="Scan on your phone to test the Wi-Fi connection"><code id="network-test-url"></code><p id="network-test-status" class="network-status" role="status" aria-live="polite"></p><p class="muted">If the test page will not open, check the Wi-Fi name above and stay connected to that Wi-Fi. Guest-network or device-isolation settings on the router can prevent phones from reaching the laptop. You can choose the laptop hotspot instead.</p></details>
     <p class="muted">Some guest or public Wi-Fi networks block connections between devices. If phones cannot join, use the laptop hotspot.</p>
     <button id="network-use-hotspot" class="quiet">Phone still cannot connect? Use the laptop hotspot</button>
+    </div>
     <div class="network-detail-actions"><button id="network-refresh" class="button">Refresh connections</button><button id="network-continue" class="button gold">Continue to Waiting Room</button></div>
     <button id="network-back" class="quiet">Choose a different connection</button>
   </div>

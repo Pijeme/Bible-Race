@@ -11,7 +11,7 @@ window.RaceAudio = (() => {
     settings[key] = Math.max(0, Math.min(1, settings[key]));
   }
   let manifest = null, context = null, musicGain = null, musicSource = null;
-  let unlocked = false, hasGesture = false, activation = null, audioMessage = '', lobbyTest = false;
+  let unlocked = false, hasGesture = false, activation = null, audioMessage = '';
   let desired = 'menu', musicMode = null, musicIndex = 0, scene = 'home';
   let snapshot = null, tickKey = '', hovered = null;
   const music = new Audio();
@@ -90,7 +90,6 @@ window.RaceAudio = (() => {
           !value?.music?.race_2?.url || !value?.music?.race_3?.url) return false;
       manifest = value;
       if (role === 'host') setMusic();
-      else { music.src = manifest.music.menu.url; music.loop = false; }
       return true;
     })
     .catch(() => false);
@@ -115,19 +114,13 @@ window.RaceAudio = (() => {
     else music.pause();
   }
   music.addEventListener('ended', () => {
-    if (role === 'mobile') { lobbyTest = false; updateControls(); return; }
-    if (musicMode !== 'race') return;
+    if (role !== 'host' || musicMode !== 'race') return;
     musicIndex = (musicIndex + 1) % 3;
     music.src = manifest.music[`race_${musicIndex + 1}`].url;
     mix();
     if (!settings.muted && unlocked && !document.hidden) music.play().catch(() => { unlocked = false; updateControls(); });
   });
-  music.addEventListener('error', () => {
-    if (role === 'mobile' && lobbyTest) {
-      lobbyTest = false; audioMessage = 'Music could not load. Check the laptop connection, then try again.';
-    }
-    updateControls();
-  });
+  music.addEventListener('error', updateControls);
   function unlock() {
     hasGesture = true;
     // Supported iOS browsers can use the media playback session for effects,
@@ -151,7 +144,7 @@ window.RaceAudio = (() => {
         if (unlocked) setMusic();
         updateControls(); return unlocked;
       }).catch(() => {
-        unlocked = false; audioMessage = 'Audio is blocked. Tap Enable sound, then try the music check.';
+        unlocked = false; audioMessage = 'Audio is blocked. Tap Enable sound to retry.';
         updateControls(); return false;
       });
       unlocked = ctx.state === 'running';
@@ -161,24 +154,6 @@ window.RaceAudio = (() => {
     }
     setMusic(); updateControls();
     return activation;
-  }
-  function stopLobbyTest() {
-    if (role !== 'mobile') return;
-    music.pause(); lobbyTest = false; updateControls();
-  }
-  function testLaptopMusic() {
-    if (role !== 'mobile' || snapshot?.room?.status !== 'lobby') return;
-    if (lobbyTest) { stopLobbyTest(); return; }
-    if (!manifest) { audioMessage = 'Music is still loading. Try again in a moment.'; updateControls(); return; }
-    settings.muted = false; saveSettings();
-    unlock();
-    music.currentTime = 0; lobbyTest = true; mix(); updateControls();
-    // Native media playback is also started in this same button gesture, so
-    // this check does not depend on the effects engine having resumed yet.
-    music.play().catch(() => {
-      lobbyTest = false; audioMessage = 'Playback was blocked. Tap Play laptop music again and check your phone media volume.';
-      updateControls();
-    });
   }
   function stopEffects() {
     for (const timer of scheduled) clearTimeout(timer);
@@ -223,7 +198,7 @@ window.RaceAudio = (() => {
       log.push({name, at: Race.now(), role}); if (log.length > 100) log.shift();
       return true;
     } catch {
-      audioMessage = 'A sound could not load. Check the laptop connection and try the waiting-room music check.';
+      audioMessage = 'A sound could not load. Check the laptop connection and retry.';
       updateControls(); return false;
     } // Audio failure never interrupts the race.
   }
@@ -266,7 +241,6 @@ window.RaceAudio = (() => {
     const old = snapshot, oldScope = scope();
     snapshot = next;
     const room = next.room, m = room?.match, me = next.me;
-    if (role === 'mobile' && room?.status !== 'lobby') stopLobbyTest();
     if (scope() !== oldScope) { stopEffects(); tickKey = ''; }
     desired = room?.status === 'playing' ? 'race' : 'menu'; setMusic();
     if (!old || reconnect || old.initializing || room?.id !== old.room?.id) return;
@@ -352,13 +326,6 @@ window.RaceAudio = (() => {
     for (const output of document.querySelectorAll('[data-audio-output]')) output.textContent = Math.round(settings[output.dataset.audioOutput]*100)+'%';
     const ticking = document.getElementById('audio-ticking');
     if (ticking) ticking.checked = settings.ticking;
-    const check = document.getElementById('phone-sound-check');
-    if (check) {
-      check.textContent = lobbyTest ? 'Stop music check' : 'Play laptop music';
-      check.setAttribute('aria-pressed', String(lobbyTest));
-    }
-    const status = document.getElementById('phone-sound-status');
-    if (status) status.textContent = audioMessage || (lobbyTest ? 'Playing the laptop’s waiting-room music. Can you hear it? Use your phone’s media volume buttons.' : 'Check your sound before the race. Music stops when the game starts.');
   }
   function controls() {
     const details = document.createElement('details'); details.className = 'audio-controls';
@@ -376,11 +343,9 @@ window.RaceAudio = (() => {
     mix(); updateControls();
   }
   document.addEventListener('click', event => {
-    if (event.target.closest('#phone-sound-check')) {
-      testLaptopMusic();
-    } else if (event.target.closest('[data-audio-toggle]')) {
+    if (event.target.closest('[data-audio-toggle]')) {
       settings.muted = unlocked ? !settings.muted : false;
-      unlock(); if (settings.muted) { stopEffects(); music.pause(); lobbyTest = false; } else setMusic(); saveSettings();
+      unlock(); if (settings.muted) { stopEffects(); music.pause(); } else setMusic(); saveSettings();
     } else if (event.target.closest('[data-audio-reset]')) {
       settings = {...defaults}; saveSettings(); setMusic();
     }
@@ -402,9 +367,9 @@ window.RaceAudio = (() => {
   document.addEventListener('click', event => {
     // Every trusted click can resume audio after an OS interruption, but we do
     // not queue obsolete game effects while waiting for the first gesture.
-    if (event.isTrusted && !event.target.closest('[data-audio-toggle],#audio-ticking,#phone-sound-check')) unlock();
+    if (event.isTrusted && !event.target.closest('[data-audio-toggle],#audio-ticking')) unlock();
     const button = event.target.closest('button');
-    if (button && !button.disabled && !button.closest('.audio-controls,.audio-preferences') && !button.matches('#phone-sound-check') &&
+    if (button && !button.disabled && !button.closest('.audio-controls,.audio-preferences') &&
         (role === 'mobile' || !button.matches('[data-answer],[data-powerup],[data-target],[data-character],#ready-button'))) play('button_click');
   }, true);
   document.addEventListener('pointerover', event => {
@@ -413,7 +378,7 @@ window.RaceAudio = (() => {
     if (button !== hovered) { hovered = button; if (button && !button.disabled) play('button_hover'); }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { stopEffects(); music.pause(); lobbyTest = false; }
+    if (document.hidden) { stopEffects(); music.pause(); }
     else if (hasGesture && context && !settings.muted) unlock();
     updateControls();
     mix();
@@ -422,6 +387,6 @@ window.RaceAudio = (() => {
   return Object.freeze({ready, preload, play, stop: stopEffects, update, tick, setScene, unlock,
     inspect: () => ({role, settings: {...settings}, scene, musicMode, musicIndex,
       musicTime: music.currentTime, musicPaused: music.paused, unlocked,
-      contextState: context?.state || 'not-created', audioMessage, lobbyTest,
+      contextState: context?.state || 'not-created', audioMessage,
       active: [...active].map(item => item.name), log: [...log]})});
 })();

@@ -115,7 +115,15 @@ async def main():
         await host.wait_for_function('() => !RaceAudio.inspect().musicPaused')
         await host.locator('.audio-controls summary').click()
         await host.get_by_role('button', name='Host Game', exact=True).click()
+        await host.locator('#network-no').click()
+        await host.wait_for_function("() => !document.getElementById('network-refresh').disabled")
+        assert not await host.locator('#network-wifi-tools').is_visible()
+        assert 'wi-fi' not in (await host.locator('#network-details').inner_text()).lower()
+        assert await host.locator('#network-refresh').inner_text() == 'Refresh hotspot'
+        await host.screenshot(path=str(out/'network-hotspot-clean.png'))
+        await host.locator('#network-back').click()
         await host.locator('#network-yes').click()
+        assert await host.locator('#network-wifi-tools').is_visible()
         await host.wait_for_function("() => !document.getElementById('network-continue').disabled")
         await host.locator('#network-continue').click()
         await host.locator('#lobby-screen').wait_for(state='visible')
@@ -131,18 +139,17 @@ async def main():
             await phone.locator(f'[data-character={animal}]').first.click()
             await phone.locator('#join-button').click()
             await phone.locator('#controller-lobby').wait_for(state='visible')
+            assert await phone.locator('.phone-sound-check,#phone-sound-check').count() == 0
+            assert await phone.locator('#race-music').count() == 0
             if not phones:
                 await phone.wait_for_function("() => RaceAudio.inspect().unlocked")
                 await phone.evaluate('qaAudioContext.suspend()')
                 await phone.wait_for_function("() => !RaceAudio.inspect().unlocked")
-                await phone.locator('#phone-sound-check').click()
-                await phone.wait_for_function("() => RaceAudio.inspect().lobbyTest && RaceAudio.inspect().musicTime>0 && RaceAudio.inspect().contextState==='running'")
-                await phone.screenshot(path=str(out/'phone-lobby-sound-check.png'))
-                assert await phone.locator('#phone-sound-check').inner_text() == 'Stop music check'
-                await phone.locator('#phone-sound-check').click()
-                assert await phone.evaluate('RaceAudio.inspect().musicPaused')
-                await phone.locator('#phone-sound-check').click()
             await phone.locator('#ready-button').click()
+            await phone.wait_for_function("() => RaceAudio.inspect().contextState==='running'")
+            assert await phone.evaluate('RaceAudio.inspect().musicPaused')
+            if not phones:
+                await phone.screenshot(path=str(out/'phone-lobby-clean.png'))
             assert all(await phone.evaluate('audioContextGestures'))
             phones.append(phone)
         await phones[0].get_by_label('Sound settings', exact=True).click()
@@ -159,7 +166,7 @@ async def main():
         await host.locator('#start-match').click()
         await host.locator('#game-screen').wait_for(state='visible')
         for phone in phones:
-            await phone.wait_for_function("() => !RaceAudio.inspect().lobbyTest && RaceAudio.inspect().musicPaused")
+            assert await phone.evaluate('RaceAudio.inspect().musicPaused')
             assert await phone.locator('#powerup-refill-count').inner_text() == '0/5 correct'
         await host.wait_for_function("() => RaceAudio.inspect().musicMode==='race' && !RaceAudio.inspect().musicPaused")
         await phones[0].locator('[data-powerup=freeze]').click()
